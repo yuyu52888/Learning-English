@@ -1,0 +1,68 @@
+.learn-tabs, .setting-options, .rate-grid, .support-mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: .55rem; }
+.learn-tabs { margin: 1rem 0; }
+.learn-tabs button, .setting-options button, .rate-grid button, .support-mode-grid button { min-height: 48px; border: 2px solid var(--line); border-radius: 14px; padding: .55rem; color: var(--ink); background: #fff; cursor: pointer; font-weight: 750; }
+.learn-tabs button[aria-current="page"], .setting-options button[aria-pressed="true"], .rate-grid button[aria-pressed="true"], .support-mode-grid button[aria-pressed="true"] { border-color: var(--green); background: #e8f6ef; }
+
+.scenario-grid, .game-grid, .skill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .85rem; }
+.scenario-card, .game-card, .skill-card { display: grid; min-height: 150px; align-content: start; gap: .35rem; border: 1px solid var(--line); border-radius: 20px; padding: 1rem; text-align: left; color: var(--ink); background: #fff; box-shadow: 0 6px 20px rgb(31 73 67 / 7%); }
+button.scenario-card, button.game-card { cursor: pointer; }
+.scenario-card > span { display: grid; gap: .25rem; }
+.scenario-card small, .scenario-card em, .game-card small, .game-card em { color: var(--muted); font-style: normal; }
+.scenario-card h3, .game-card h3, .skill-card h3 { margin: 0; }
+.scenario-card p, .game-card p, .skill-card p { margin: 0; color: var(--muted); }
+
+.q-character { display: grid; width: 102px; min-height: 146px; margin: 0; justify-items: center; align-content: start; filter: drop-shadow(0 5px 5px rgb(26 67 59 / 15%)); }
+.q-character.small { min-height: 92px; transform: scale(.72); transform-origin: top center; }
+.q-head { position: relative; z-index: 2; display: grid; width: 70px; height: 66px; place-items: center; border-radius: 44% 44% 48% 48%; background: #ffd9b5; }
+.q-hair { position: absolute; z-index: -1; top: -8px; width: 74px; height: 32px; border-radius: 50% 50% 34% 34%; background: var(--hair-color, #49382f); }
+.q-face { font-size: 1.05rem; font-weight: 850; }
+.q-accessory { position: absolute; top: 4px; right: -4px; display: grid; width: 23px; height: 23px; place-items: center; border-radius: 50%; background: #fff; }
+.q-body { position: relative; width: 70px; height: 60px; margin-top: -3px; border-radius: 20px 20px 14px 14px; background: var(--character-color, #4c9c8a); }
+.q-arm { position: absolute; top: 10px; width: 15px; height: 43px; border-radius: 12px; background: inherit; }
+.q-arm.left { left: -10px; transform: rotate(12deg); }
+.q-arm.right { right: -10px; transform: rotate(-24deg); }
+.q-character figcaption { margin-top: .2rem; font-size: .75rem; font-weight: 800; }
+
+.scenario-stage { display: grid; gap: 1rem; border-radius: 24px; padding: 1rem; background-position: center; background-size: cover; }
+.scenario-speaker { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: end; gap: .8rem; }
+.speech-bubble, .dialogue-bubble { position: relative; border: 2px solid #cfe3db; border-radius: 22px; padding: 1rem; background: rgb(255 255 255 / 94%); }
+.speech-bubble p, .dialogue-bubble p { position: relative; margin: .25rem 0; font-size: 1.1rem; }
+.dialogue-line { font-size: clamp(1.05rem, 4vw, 1.35rem) !important; font-weight: 750; }
+.scenario-audio-row, .scenario-actions, .audio-actions, .hint-actions, .review-actions { display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; }
+.scenario-choices, .text-choices, .token-bank { display: grid; gap: .65rem; }
+.scenario-choice-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem; align-items: stretch; }
+.scenario-choice-row > button:first-child, .text-choice, .token-bank button { min-height: 48px; border: 2px solid var(--line); border-radius: 14px; padding: .7rem; color: var(--ink); background: #fff; cursor: pointer; text-align: left; font-weight: 700; }
+.scenario-choice-row > .speak-button { min-width: 48px; }
+.scenario-result, .game-result { display: grid; gap: .85rem; justify-items: start; }
+
+.game-card__icon { font-size: 2.1rem; }
+.pair-board { display: grid; gap: 1rem; }
+.pair-words, .pair-pictures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+.pair-word-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; }
+.pair-word-row > button:first-child, .pair-pictures button { min-height: 70px; border: 2px solid var(--line); border-radius: 16px; color: var(--ink); background: #fff; cursor: pointer; font-weight: 800; }
+.pair-word-row > button.selected { border-color: var(--green); background: #e8f6ef; }
+.pair-pictures button:disabled, .pair-word-row > button:disabled { opacity: .42; }
+.pair-pictures [role="img"] { display: block; font-size: 2.8rem; pointer-events: none; }
+
+.focus-word { display: block; margin: .8rem 0; font-size: clamp(1.5rem, 5vw, 2.35rem); text-align: center; }
+.sentence-answer { min-height: 64px; border: 2px dashed #b8d4c8; border-radius: 16px; padding: .75rem; background: #f7fbf8; }
+.token-bank { grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); }
+.quiz-picture-choice { position: relative; }
+.quiz-picture-choice img { pointer-events: none; }
+.skill-card strong { font-size: 1.45rem; }
+.skill-result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: .55rem; }
+.skill-result-grid span { display: grid; border-radius: 14px; padding: .65rem; text-align: center; background: #edf7f2; }
+.hint-translation { border-left: 4px solid #e7a93e; padding: .55rem .75rem; background: #fff8e8; }
+
+@media (min-width: 700px) {
+  .scenario-stage { grid-template-columns: 110px minmax(0, 1fr); align-items: end; }
+  .pair-board { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 480px) {
+  .scenario-speaker { grid-template-columns: 78px minmax(0, 1fr); }
+  .q-character { width: 76px; transform: scale(.78); transform-origin: bottom center; }
+  .q-character.small { min-height: 80px; transform: scale(.65); transform-origin: top center; }
+  .pair-pictures [role="img"] { font-size: 2.2rem; }
+  .scenario-choice-row { grid-template-columns: minmax(0, 1fr) 48px; }
+}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img" aria-labelledby="title desc">
+  <title id="title">語音暫時無法使用</title>
+  <desc id="desc">微笑的對話框與靜音符號</desc>
+  <rect width="240" height="160" rx="28" fill="#e7f4ee"/>
+  <path d="M54 39h132a18 18 0 0 1 18 18v50a18 18 0 0 1-18 18h-67l-24 18 5-18H54a18 18 0 0 1-18-18V57a18 18 0 0 1 18-18Z" fill="#fff" stroke="#176b63" stroke-width="6"/>
+  <path d="M76 77h16l20-16v43L92 88H76Z" fill="#176b63"/>
+  <path d="m132 69 28 28m0-28-28 28" stroke="#c66a37" stroke-width="8" stroke-linecap="round"/>
+</svg>
