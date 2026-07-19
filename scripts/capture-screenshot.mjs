@@ -2,13 +2,13 @@ import { spawn, spawnSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { chromium } from '@playwright/test'
 
-const server = spawn('npm', ['run', 'preview', '--', '--host', '127.0.0.1', '--port', '4175', '--base=/english-quest-pwa/'], {
+const server = spawn('npm', ['run', 'preview', '--', '--host', '127.0.0.1', '--port', '4175', '--base=/Learning-English/'], {
   cwd: process.cwd(), stdio: 'ignore', windowsHide: true, shell: process.platform === 'win32',
 })
 
 async function waitForServer() {
   for (let attempt = 0; attempt < 40; attempt += 1) {
-    try { if ((await fetch('http://127.0.0.1:4175/english-quest-pwa/')).ok) return } catch { /* server is still starting */ }
+    try { if ((await fetch('http://127.0.0.1:4175/Learning-English/')).ok) return } catch { /* server is still starting */ }
     await new Promise((resolve) => setTimeout(resolve, 250))
   }
   throw new Error('Screenshot preview server did not start')
@@ -19,7 +19,7 @@ try {
   const browser = await chromium.launch()
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 })
   const page = await context.newPage()
-  await page.goto('http://127.0.0.1:4175/english-quest-pwa/')
+  await page.goto('http://127.0.0.1:4175/Learning-English/')
   await page.getByLabel('暱稱').fill('小星')
   await page.getByRole('button', { name: '下一步：測試發音' }).click()
   await page.getByRole('button', { name: '開始示範課' }).click()

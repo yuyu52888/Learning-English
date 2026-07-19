@@ -15,7 +15,7 @@ const translationModes: Array<{ value: TranslationDisplayMode; label: string; no
 ]
 
 export function SettingsPanel({ onClose }: { onClose: () => void }) {
-  const { activeProfile, profiles, sessions, settings, updateActiveProfile, updateSettings, resetActiveProgress, makeBackup, restoreBackup } = useQuest()
+  const { activeProfile, profiles, sessions, moduleProgress, settings, updateActiveProfile, updateSettings, resetActiveProgress, makeBackup, restoreBackup } = useQuest()
   const [adminOpen, setAdminOpen] = useState(false)
   const [pinInput, setPinInput] = useState('')
   const [newPin, setNewPin] = useState(settings.parentPin ?? '')
@@ -38,7 +38,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
     setMessage('JSON 備份已建立。')
   }
   const exportCsv = () => {
-    downloadTextFile(sessionsToCsv(sessions, profiles), `english-quest-records-${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8')
+    downloadTextFile(sessionsToCsv(sessions, profiles, [moduleProgress]), `english-quest-records-${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8')
     setMessage('CSV 學習紀錄已建立。')
   }
   const importJson = async (event: ChangeEvent<HTMLInputElement>) => {

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { QuestProvider, useQuest } from './QuestContext'
 import { useHashNavigation } from './useHashNavigation'
 import { Onboarding } from '../features/onboarding/Onboarding'
@@ -7,19 +7,24 @@ import { HomePage } from '../features/home/HomePage'
 import { LearnPage } from '../features/learn/LearnPage'
 import { ReviewPage } from '../features/review/ReviewPage'
 import { QuizPage } from '../features/quiz/QuizPage'
+import { AlphabetPage } from '../features/alphabet/AlphabetPage'
+import { PhonicsPage } from '../features/phonics/PhonicsPage'
 import { ProgressPage } from '../features/progress/ProgressPage'
+import { ModuleProgressPanel } from '../features/progress/ModuleProgressPanel'
 import { SettingsPanel } from '../features/settings/SettingsPanel'
 import { BottomNav } from '../components/BottomNav'
 import { ProfileSwitcher } from '../components/ProfileSwitcher'
 import { InstallPrompt } from '../components/InstallPrompt'
 import { OfflineStatusBanner, PwaUpdatePrompt } from '../components/StatusBanners'
 import { RestReminder } from '../components/RestReminder'
+import { stopSpeaking } from '../lib/speech'
 
 function QuestApp() {
   const { loading, error, profiles, settings, addProfile, refresh } = useQuest()
   const { page, navigate } = useHashNavigation()
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [addProfileOpen, setAddProfileOpen] = useState(false)
+  useEffect(() => () => stopSpeaking(), [page])
 
   if (loading) return <main className="loading-screen"><div className="loading-mark" aria-hidden="true">★</div><h1>英語小探險</h1><p>正在準備你的冒險地圖…</p></main>
   if (error) return <main className="error-screen"><span aria-hidden="true">🧰</span><h1>本機資料暫時無法開啟</h1><p>{error}</p><button type="button" className="primary-button" onClick={() => void refresh()}>再試一次</button></main>
@@ -32,7 +37,9 @@ function QuestApp() {
       {page === 'learn' ? <LearnPage/> : null}
       {page === 'review' ? <ReviewPage/> : null}
       {page === 'quiz' ? <QuizPage/> : null}
-      {page === 'progress' ? <ProgressPage/> : null}
+      {page === 'progress' ? <><ProgressPage/><ModuleProgressPanel/></> : null}
+      {page === 'alphabet' ? <AlphabetPage navigate={navigate}/> : null}
+      {page === 'phonics' ? <PhonicsPage navigate={navigate}/> : null}
     </main>
     <InstallPrompt/><BottomNav current={page} navigate={navigate}/><RestReminder/>
     {settingsOpen ? <SettingsPanel onClose={() => setSettingsOpen(false)}/> : null}

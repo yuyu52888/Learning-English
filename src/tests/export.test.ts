@@ -30,4 +30,20 @@ describe('資料匯出與匯入驗證', () => {
     expect(checked.ok).toBe(true)
     if (checked.ok) expect(checked.data.sessions[0].listeningAnswers?.[0]).toEqual(session.listeningAnswers?.[0])
   })
+  it('CSV 與 JSON 包含 Alphabet／Phonics 進度與練習明細', () => {
+    const module = {
+      profileId: 'p1', alphabetLettersCompleted: ['a'], alphabetMastery: { a: 80 }, alphabetPracticeCounts: { a: 2 },
+      uppercaseAccuracy: 90, lowercaseAccuracy: 80, letterListeningAccuracy: 70,
+      phonicsLessonsCompleted: ['short-vowels'], phonicsSoundMastery: { 'short-a': 85 },
+      shortVowelAccuracy: 75, initialSoundAccuracy: 60, cvcBlendingAccuracy: 50, phonicsPracticeMinutes: 2,
+      practiceHistory: [{ id: 'm1', profileId: 'p1', module: 'phonics' as const, activityType: 'short-vowel-sort' as const, itemIds: ['short-a'], correctCount: 3, questionCount: 4, durationSeconds: 60, completedAt: '2026-07-18T00:02:00Z' }],
+    }
+    const csv = sessionsToCsv([session], [profile], [module])
+    expect(csv).toContain('自然發音練習分鐘')
+    expect(csv).toContain('short-vowel-sort')
+    const payload = { schemaVersion: 4, exportedAt: new Date().toISOString(), profiles: [profile], wordProgress: [], sessions: [session], settings: [], achievements: [], appMeta: [], moduleProgress: [module] }
+    const checked = validateBackupText(JSON.stringify(payload))
+    expect(checked.ok).toBe(true)
+    if (checked.ok) expect(checked.data.moduleProgress?.[0].phonicsLessonsCompleted).toEqual(['short-vowels'])
+  })
 })

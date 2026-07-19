@@ -46,3 +46,13 @@
 - 全站只保存一個 speechRate；單字、例句、對話、選項、整段播放、聽力遊戲、指令、答案與設定測試都透過同一 service／hook。對話與聽力頁提供直接控制，變更後先樂觀套用再寫入 IndexedDB。
 - 採用短任務、清楚任務入口、即時回饋、重試、Combo、每日任務、正向連續天數、自適應複習與小節結算等通用教學原則；角色、色彩、版面、文案、場景與獎勵皆維持 English Quest 原創設計。
 - Workbox cache namespace 升級為 english-quest-learning-v5；保留提示更新，啟動時移除舊 English Quest namespace，避免安裝版 PWA 持續執行舊 bundle。
+## 2026-07-19 Alphabet 與 Phonics 模組
+
+- 本次開發在 `feature/alphabet-phonics` 分支進行；修改前將穩定 HEAD `077e77b` 標記並推送為 `backup-before-alphabet-phonics`，不直接推送 main 或觸發正式 Pages 部署。
+- IndexedDB schema 升至 4，只新增以 profileId 為 key 的 `moduleProgress` store；既有 profiles、wordProgress、sessions、settings、achievements 與 appMeta 不清除、不改 key。舊備份缺少新 store 時使用安全空值。
+- Alphabet 與 Phonics 進度獨立於 Leitner 單字進度，避免字母練習污染既有錯題本；JSON 完整備份新 store，CSV 同時輸出模組練習列與正確率摘要。
+- A–Z 資料分為 A–M、N–Z 與 factory；每個字母至少兩個生活例子、唯一 asset ID、alt、visualType，並明確分開 letterNameAudioText 與 soundAudioText。
+- 自然發音第一版固定六階段、五個短母音、21 個常見子音與 12 個 CVC 單字；結構保留 `phonemeAudioPath`，日後可加入 repository 內真人錄音。
+- Web Speech API 不被宣稱能輸出精準獨立音素。現階段使用完整英文發音說明與範例單字，所有播放仍共用既有 speech service、speechRate 與錯誤處理。
+- 圖像採 repository 內原創 CSS 卡片構圖搭配 Unicode 語意符號，不下載第三方卡通或遠端圖片；互動不依賴 hover，觸控描寫 canvas 設定 `touch-action: none`。
+- Workbox cache namespace 升級為 `english-quest-learning-v6`，沿用 prompt 更新與舊 English Quest cache 清理策略。

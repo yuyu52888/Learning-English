@@ -25,13 +25,13 @@ test('JSON 匯出、重設與匯入可還原紀錄', async ({ page }, testInfo) 
 test('manifest、service worker 與子路徑離線重新開啟', async ({ page, context }) => {
   await completeOnboarding(page)
   const manifestUrl = await page.locator('link[rel="manifest"]').getAttribute('href')
-  expect(manifestUrl).toContain('/english-quest-pwa/')
+  expect(manifestUrl).toContain('/Learning-English/')
   const registration = await page.evaluate(async () => {
     const ready = await navigator.serviceWorker.ready
     return { scope: ready.scope, script: ready.active?.scriptURL }
   })
-  expect(registration.scope).toContain('/english-quest-pwa/')
-  expect(registration.script).toContain('/english-quest-pwa/')
+  expect(registration.scope).toContain('/Learning-English/')
+  expect(registration.script).toContain('/Learning-English/')
   await context.setOffline(true)
   await page.reload()
   await expect(page.getByText('目前離線')).toBeVisible()

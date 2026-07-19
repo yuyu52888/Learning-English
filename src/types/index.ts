@@ -1,7 +1,7 @@
 export type GradeBand = 'A' | 'B' | 'C'
 export type PartOfSpeech = 'noun' | 'verb' | 'adjective' | 'adverb' | 'preposition' | 'phrase' | 'other'
 export type Avatar = 'fox' | 'owl' | 'cat' | 'dog' | 'rabbit' | 'bear'
-export type LearningMode = '課程' | '複習' | '測驗' | '情境' | '遊戲'
+export type LearningMode = '課程' | '複習' | '測驗' | '情境' | '遊戲' | '字母' | '自然發音'
 /** Kept for schema-1/2 backup compatibility. */
 export type LearningSupportMode = 'english-first' | 'bilingual' | 'beginner'
 export type TranslationDisplayMode = 'bilingual' | 'english-then-chinese' | 'english-challenge'
@@ -10,6 +10,118 @@ export type SpeechSourceType = 'vocabulary' | 'example' | 'dialogue' | 'dialogue
 export type ExampleDifficulty = 1 | 2 | 3
 export type SkillArea = 'vocabulary' | 'image' | 'listening' | 'sentence' | 'dialogue'
 export type VisualType = 'object' | 'place' | 'person' | 'action' | 'emotion' | 'group' | 'concept' | 'scene'
+
+export type AlphabetActivityType = 'uppercase-lowercase' | 'listen-letter' | 'letter-picture' | 'find-letter' | 'letter-order' | 'tracing'
+export type PhonicsActivityType = 'sound-picture' | 'same-initial' | 'short-vowel-sort' | 'cvc-spell' | 'picture-spelling' | 'listen-word' | 'q-mission'
+export type ModuleActivityType = AlphabetActivityType | PhonicsActivityType
+
+export interface LearningImageAsset {
+  assetId: string
+  alt: string
+  visualType: VisualType
+  glyph: string
+  palette: 'green' | 'yellow' | 'blue' | 'orange' | 'purple'
+}
+
+export interface AlphabetExample {
+  id: string
+  word: string
+  meaningZhTw: string
+  imageAsset: LearningImageAsset
+  audioText: string
+  sentenceEn: string
+  sentenceZhTw: string
+  soundPosition: 'initial' | 'middle' | 'final'
+  visualType: VisualType
+}
+
+export interface AlphabetLetter {
+  id: string
+  uppercase: string
+  lowercase: string
+  letterName: string
+  letterNameAudioText: string
+  primarySoundId: string
+  additionalSoundIds: string[]
+  explanationZhTw: string
+  soundTipZhTw: string
+  soundAudioText: string
+  examples: AlphabetExample[]
+  imageAsset: LearningImageAsset
+  strokeGuide: string[]
+  difficulty: 1 | 2 | 3
+  lessonOrder: number
+}
+
+export type PhonicsCategory = 'concept' | 'consonant' | 'short-vowel' | 'initial-sound' | 'cvc' | 'listening'
+
+export interface PhonicsSound {
+  id: string
+  titleEn: string
+  titleZhTw: string
+  category: PhonicsCategory
+  letterIds: string[]
+  explanationZhTw: string
+  audioText: string
+  phonemeAudioPath?: string
+  exampleWordIds: string[]
+  mouthTipZhTw: string
+  difficulty: 1 | 2 | 3
+}
+
+export interface PhonicsLesson {
+  id: string
+  titleEn: string
+  titleZhTw: string
+  stage: 1 | 2 | 3 | 4 | 5 | 6
+  soundIds: string[]
+  activityTypes: PhonicsActivityType[]
+  prerequisites: string[]
+  learningGoals: string[]
+  reward: { stars: number; coins: number }
+  estimatedMinutes: number
+}
+
+export interface CvcWord {
+  id: string
+  word: string
+  letters: [string, string, string]
+  meaningZhTw: string
+  imageAsset: LearningImageAsset
+  sentenceEn: string
+  sentenceZhTw: string
+}
+
+export interface ModulePracticeRecord {
+  id: string
+  profileId: string
+  module: 'alphabet' | 'phonics'
+  activityType: ModuleActivityType
+  itemIds: string[]
+  correctCount: number
+  questionCount: number
+  durationSeconds: number
+  completedAt: string
+}
+
+export interface ModuleProgress {
+  profileId: string
+  alphabetLettersCompleted: string[]
+  alphabetMastery: Record<string, number>
+  alphabetPracticeCounts: Record<string, number>
+  uppercaseAccuracy: number
+  lowercaseAccuracy: number
+  letterListeningAccuracy: number
+  phonicsLessonsCompleted: string[]
+  phonicsSoundMastery: Record<string, number>
+  shortVowelAccuracy: number
+  initialSoundAccuracy: number
+  cvcBlendingAccuracy: number
+  phonicsPracticeMinutes: number
+  lastAlphabetPracticeAt?: string
+  lastPhonicsPracticeAt?: string
+  practiceHistory: ModulePracticeRecord[]
+}
 
 export type QuizType =
   | 'image-word'
@@ -307,4 +419,5 @@ export interface BackupPayload {
   settings: AppSettings[]
   achievements: AchievementRecord[]
   appMeta: AppMeta[]
+  moduleProgress?: ModuleProgress[]
 }

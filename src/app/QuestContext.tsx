@@ -1,11 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import type { AnswerRecord, AppSettings, Avatar, BackupPayload, LearningMode, LearningSession, Profile, QuizType, SkillArea, WordProgress } from '../types'
+import type { AnswerRecord, AppSettings, Avatar, BackupPayload, LearningMode, LearningSession, ModuleProgress, Profile, QuizType, SkillArea, WordProgress } from '../types'
 import {
-  createProfile, DEFAULT_SETTINGS, exportDatabase, getProfiles, getProgress, getSessions, getSettings, importDatabase,
-  initializeDatabase, recordWordAnswer, resetProfileProgress, saveSession, saveSettings, updateProfile,
+  completeAlphabetLetter as persistAlphabetLetter, completePhonicsLesson as persistPhonicsLesson, createProfile, DEFAULT_SETTINGS,
+  exportDatabase, getModuleProgress, getProfiles, getProgress, getSessions, getSettings, importDatabase, initializeDatabase,
+  recordModulePractice as persistModulePractice, recordWordAnswer, resetProfileProgress, saveSession, saveSettings, updateProfile, type ModulePracticeInput,
 } from '../lib/db'
 
 import { setDefaultSpeechRate } from '../lib/speech'
+import { emptyModuleProgress } from '../lib/moduleProgress'
 interface CompleteActivityInput {
   mode: LearningMode
   themeId: string
@@ -22,6 +24,7 @@ interface QuestContextValue {
   activeProfile?: Profile
   settings: AppSettings
   progress: WordProgress[]
+  moduleProgress: ModuleProgress
   sessions: LearningSession[]
   finishOnboarding: (input: { nickname: string; avatar: Avatar; grade: number }) => Promise<void>
   addProfile: (input: { nickname: string; avatar: Avatar; grade: number }) => Promise<void>
@@ -30,6 +33,9 @@ interface QuestContextValue {
   updateSettings: (settings: AppSettings) => Promise<void>
   completeActivity: (input: CompleteActivityInput) => Promise<LearningSession>
   resetActiveProgress: () => Promise<void>
+  recordModulePractice: (input: ModulePracticeInput) => Promise<void>
+  completeAlphabetLetter: (letterId: string) => Promise<void>
+  completePhonicsLesson: (lessonId: string, soundIds: string[]) => Promise<void>
   makeBackup: () => Promise<BackupPayload>
   restoreBackup: (payload: BackupPayload) => Promise<void>
   refresh: () => Promise<void>
@@ -62,12 +68,13 @@ export function QuestProvider({ children }: { children: ReactNode }) {
   const [settings, setSettingsState] = useState<AppSettings>(DEFAULT_SETTINGS)
   const [progress, setProgress] = useState<WordProgress[]>([])
   const [sessions, setSessions] = useState<LearningSession[]>([])
+  const [moduleProgress, setModuleProgress] = useState<ModuleProgress>(() => emptyModuleProgress(''))
 
   const loadForProfile = useCallback(async (profile?: Profile) => {
     setActiveProfile(profile)
-    if (!profile) { setProgress([]); setSessions([]); return }
-    const [nextProgress, nextSessions] = await Promise.all([getProgress(profile.id), getSessions(profile.id)])
-    setProgress(nextProgress)
+    if (!profile) { setProgress([]); setSessions([]); setModuleProgress(emptyModuleProgress('')); return }
+    const [nextProgress, nextSessions, nextModuleProgress] = await Promise.all([getProgress(profile.id), getSessions(profile.id), getModuleProgress(profile.id)])
+    setProgress(nextProgress); setModuleProgress(nextModuleProgress)
     setSessions(nextSessions)
   }, [])
 
@@ -185,6 +192,20 @@ export function QuestProvider({ children }: { children: ReactNode }) {
     await loadForProfile(nextProfiles.find((profile) => profile.id === activeProfile.id))
   }, [activeProfile, loadForProfile])
 
+  const recordModulePractice = useCallback(async (input: ModulePracticeInput) => {
+    if (!activeProfile) throw new Error('請先建立學生檔案。')
+    setModuleProgress(await persistModulePractice(activeProfile.id, input))
+  }, [activeProfile])
+
+  const completeAlphabetLetter = useCallback(async (letterId: string) => {
+    if (!activeProfile) throw new Error('請先建立學生檔案。')
+    setModuleProgress(await persistAlphabetLetter(activeProfile.id, letterId))
+  }, [activeProfile])
+
+  const completePhonicsLesson = useCallback(async (lessonId: string, soundIds: string[]) => {
+    if (!activeProfile) throw new Error('請先建立學生檔案。')
+    setModuleProgress(await persistPhonicsLesson(activeProfile.id, lessonId, soundIds))
+  }, [activeProfile])
   const makeBackup = useCallback(() => exportDatabase(), [])
   const restoreBackup = useCallback(async (payload: BackupPayload) => {
     await importDatabase(payload)
@@ -196,11 +217,11 @@ export function QuestProvider({ children }: { children: ReactNode }) {
   }, [loadForProfile])
 
   const value = useMemo<QuestContextValue>(() => ({
-    loading, error, profiles, activeProfile, settings, progress, sessions, finishOnboarding: addProfile, addProfile,
+    loading, error, profiles, activeProfile, settings, progress, sessions, moduleProgress, finishOnboarding: addProfile, addProfile,
     switchProfile, updateActiveProfile, updateSettings: updateSettingsValue, completeActivity,
-    resetActiveProgress, makeBackup, restoreBackup, refresh: bootstrap,
-  }), [loading, error, profiles, activeProfile, settings, progress, sessions, addProfile, switchProfile,
-    updateActiveProfile, updateSettingsValue, completeActivity, resetActiveProgress, makeBackup, restoreBackup, bootstrap])
+    resetActiveProgress, recordModulePractice, completeAlphabetLetter, completePhonicsLesson, makeBackup, restoreBackup, refresh: bootstrap,
+  }), [loading, error, profiles, activeProfile, settings, progress, sessions, moduleProgress, addProfile, switchProfile,
+    updateActiveProfile, updateSettingsValue, completeActivity, resetActiveProgress, recordModulePractice, completeAlphabetLetter, completePhonicsLesson, makeBackup, restoreBackup, bootstrap])
 
   return <QuestContext.Provider value={value}>{children}</QuestContext.Provider>
 }
