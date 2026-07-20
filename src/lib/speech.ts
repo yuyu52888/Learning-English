@@ -1,7 +1,6 @@
-import { safeSpeechRate } from './settings'
-import type { SpeechRate, SpeechSourceType } from '../types'
-
-export type SpeechLocale = 'en-US' | 'en-GB'
+import { safeSpeechRate, safeSpeechVolume } from './settings'
+import type { SpeechLocale, SpeechRate, SpeechSourceType } from '../types'
+export type { SpeechLocale } from '../types'
 
 export interface SpeechOptions {
   locale?: SpeechLocale
@@ -9,6 +8,8 @@ export interface SpeechOptions {
   pitch?: number
   volume?: number
   preferredVoice?: SpeechSynthesisVoice
+  preferredVoiceKey?: string
+  audioAssetPath?: string
   sourceType?: SpeechSourceType
 }
 
@@ -37,7 +38,9 @@ export const NO_ENGLISH_VOICE_MESSAGE = '此裝置目前沒有偵測到英文語
 
 let cachedVoices: SpeechSynthesisVoice[] = []
 let listeningForVoiceChanges = false
+let voiceRefreshTimers: Array<ReturnType<typeof setTimeout>> = []
 let activeUtterance: SpeechSynthesisUtterance | undefined
+let activeAudio: HTMLAudioElement | undefined
 let activeText: string | undefined
 let activeVoice: SpeechSynthesisVoice | undefined
 let lastError: string | undefined
@@ -65,18 +68,24 @@ function isEnglishVoice(voice: SpeechSynthesisVoice): boolean {
   return lang === 'en' || lang.startsWith('en-') || voice.name.toLowerCase().includes('english')
 }
 
-function sameVoice(left: SpeechSynthesisVoice, right: SpeechSynthesisVoice): boolean {
-  return left.voiceURI === right.voiceURI || (left.name === right.name && normalizeLang(left.lang) === normalizeLang(right.lang))
+export function createVoiceKey(voice: Pick<SpeechSynthesisVoice, 'name' | 'lang' | 'localService'>): string {
+  return [voice.name.trim(), normalizeLang(voice.lang), voice.localService ? 'local' : 'remote'].map(encodeURIComponent).join('|')
 }
 
-function currentVoice(voices: SpeechSynthesisVoice[], preferred?: SpeechSynthesisVoice): SpeechSynthesisVoice | undefined {
-  return preferred ? voices.find((voice) => sameVoice(voice, preferred)) : undefined
+function sameVoice(left: SpeechSynthesisVoice, right: SpeechSynthesisVoice): boolean {
+  return createVoiceKey(left) === createVoiceKey(right) || Boolean(left.voiceURI && left.voiceURI === right.voiceURI)
+}
+
+function currentVoice(voices: SpeechSynthesisVoice[], preferred?: SpeechSynthesisVoice | string): SpeechSynthesisVoice | undefined {
+  if (!preferred) return undefined
+  const key = typeof preferred === 'string' ? preferred : createVoiceKey(preferred)
+  return voices.find((voice) => createVoiceKey(voice) === key || (typeof preferred !== 'string' && sameVoice(voice, preferred)))
 }
 
 export function getSpeechEngineState(): SpeechEngineState {
   const synthesis = getSynthesis()
   return {
-    speaking: synthesis?.speaking ?? false,
+    speaking: Boolean(activeAudio && !activeAudio.paused) || (synthesis?.speaking ?? false),
     pending: synthesis?.pending ?? false,
     paused: synthesis?.paused ?? false,
     activeText,
@@ -104,8 +113,25 @@ function refreshVoices(): SpeechSynthesisVoice[] {
   return cachedVoices
 }
 
+function clearVoiceRefreshTimers(): void {
+  voiceRefreshTimers.forEach((timer) => clearTimeout(timer))
+  voiceRefreshTimers = []
+}
+
+function scheduleVoiceRefreshes(): void {
+  clearVoiceRefreshTimers()
+  if (cachedVoices.length || voiceSubscribers.size === 0) return
+  for (const delay of [250, 1000]) {
+    voiceRefreshTimers.push(setTimeout(() => {
+      if (voiceSubscribers.size === 0) return
+      refreshVoices()
+    }, delay))
+  }
+}
+
 function handleVoicesChanged(): void {
   refreshVoices()
+  if (cachedVoices.length) clearVoiceRefreshTimers()
 }
 
 export function subscribeToVoices(listener: VoiceListener): () => void {
@@ -115,13 +141,17 @@ export function subscribeToVoices(listener: VoiceListener): () => void {
     synthesis.addEventListener('voiceschanged', handleVoicesChanged)
     listeningForVoiceChanges = true
   }
-  refreshVoices()
+  const initialVoices = refreshVoices()
+  if (initialVoices.length === 0) scheduleVoiceRefreshes()
 
   return () => {
     voiceSubscribers.delete(listener)
-    if (voiceSubscribers.size === 0 && synthesis && listeningForVoiceChanges) {
-      synthesis.removeEventListener('voiceschanged', handleVoicesChanged)
-      listeningForVoiceChanges = false
+    if (voiceSubscribers.size === 0) {
+      clearVoiceRefreshTimers()
+      if (synthesis && listeningForVoiceChanges) {
+        synthesis.removeEventListener('voiceschanged', handleVoicesChanged)
+        listeningForVoiceChanges = false
+      }
     }
   }
 }
@@ -132,19 +162,32 @@ export function subscribeToSpeechState(listener: SpeechStateListener): () => voi
   return () => { stateSubscribers.delete(listener) }
 }
 
+const naturalVoiceKeywords = ['natural', 'neural', 'enhanced', 'premium', 'siri', 'samantha', 'ava', 'allison', 'susan', 'karen', 'daniel', 'microsoft', 'google']
+
+function voiceQualityScore(voice: SpeechSynthesisVoice, locale: SpeechLocale): number {
+  const name = voice.name.toLowerCase()
+  const quality = naturalVoiceKeywords.reduce((score, keyword, index) => name.includes(keyword) ? Math.max(score, 360 - index * 10) : score, 0)
+  const lang = normalizeLang(voice.lang)
+  const localeScore = lang === normalizeLang(locale) ? 80 : lang === 'en-us' ? 60 : lang === 'en-gb' ? 50 : lang === 'en-au' ? 40 : 10
+  return quality + localeScore + (voice.localService ? 8 : 0) + (voice.default ? 4 : 0)
+}
+
 export function getEnglishVoices(voices = cachedVoices): SpeechSynthesisVoice[] {
   return voices.filter(isEnglishVoice)
 }
 
-export function selectEnglishVoice(voices: SpeechSynthesisVoice[], locale: SpeechLocale, preferred?: SpeechSynthesisVoice): SpeechSynthesisVoice | undefined {
-  const selectedLocale = normalizeLang(locale)
-  return currentVoice(voices, preferred)
-    ?? voices.find((voice) => normalizeLang(voice.lang) === selectedLocale)
-    ?? voices.find((voice) => normalizeLang(voice.lang) === 'en-us')
-    ?? voices.find((voice) => normalizeLang(voice.lang).startsWith('en-us'))
-    ?? voices.find((voice) => normalizeLang(voice.lang).startsWith('en-'))
-    ?? voices.find(isEnglishVoice)
-    ?? voices.find((voice) => voice.default)
+export function rankEnglishVoices(voices: SpeechSynthesisVoice[], locale: SpeechLocale): SpeechSynthesisVoice[] {
+  return getEnglishVoices(voices).sort((left, right) => {
+    const scoreDifference = voiceQualityScore(right, locale) - voiceQualityScore(left, locale)
+    if (scoreDifference) return scoreDifference
+    const nameDifference = left.name.localeCompare(right.name)
+    return nameDifference || normalizeLang(left.lang).localeCompare(normalizeLang(right.lang))
+  })
+}
+
+export function selectEnglishVoice(voices: SpeechSynthesisVoice[], locale: SpeechLocale, preferred?: SpeechSynthesisVoice | string): SpeechSynthesisVoice | undefined {
+  const englishVoices = getEnglishVoices(voices)
+  return currentVoice(englishVoices, preferred) ?? rankEnglishVoices(englishVoices, locale)[0]
 }
 
 function speechErrorMessage(error?: string): string {
@@ -184,6 +227,21 @@ function clearActive(utterance: SpeechSynthesisUtterance): void {
   activeVoice = undefined
 }
 
+function stopActiveAudio(): void {
+  const audio = activeAudio
+  if (!audio) return
+  activeAudio = undefined
+  audio.onplay = null
+  audio.onended = null
+  audio.onerror = null
+  try {
+    audio.pause()
+    audio.currentTime = 0
+  } catch { /* Some mobile engines throw while media metadata is unavailable. */ }
+  activeText = undefined
+  activeVoice = undefined
+}
+
 function retryVoiceFor(error: string, voices: SpeechSynthesisVoice[], locale: SpeechLocale, failedVoice?: SpeechSynthesisVoice): SpeechSynthesisVoice | undefined {
   if (error === 'voice-unavailable') return undefined
   const candidates = failedVoice ? voices.filter((voice) => !sameVoice(voice, failedVoice)) : voices
@@ -200,7 +258,7 @@ export function speakEnglish(text: string, options: SpeechOptions = {}, callback
   const synthesis = window.speechSynthesis
   const locale = options.locale ?? 'en-US'
   const voices = refreshVoices()
-  const firstVoice = selectEnglishVoice(voices, locale, options.preferredVoice)
+  const firstVoice = selectEnglishVoice(voices, locale, options.preferredVoiceKey ?? options.preferredVoice)
   lastError = undefined
   lastErrorMessage = undefined
 
@@ -213,7 +271,7 @@ export function speakEnglish(text: string, options: SpeechOptions = {}, callback
     utterance.lang = voice?.lang.trim() || locale
     utterance.rate = safeSpeechRate(options.rate ?? defaultSpeechRate)
     utterance.pitch = options.pitch ?? 1
-    utterance.volume = options.volume ?? 1
+    utterance.volume = safeSpeechVolume(options.volume)
     if (voice) utterance.voice = voice
 
     utterance.onstart = () => {
@@ -298,6 +356,55 @@ export function speakEnglish(text: string, options: SpeechOptions = {}, callback
   }
 }
 
+export function playEnglish(text: string, options: SpeechOptions = {}, callbacks: SpeechCallbacks = {}): SpeechResult {
+  const audioAssetPath = options.audioAssetPath?.trim()
+  if (!audioAssetPath || typeof window === 'undefined' || typeof window.Audio !== 'function') {
+    return speakEnglish(text, options, callbacks)
+  }
+  if (!text.trim()) return { ok: false, message: '沒有可播放的英文內容。' }
+
+  stopSpeaking()
+  const audio = new window.Audio(audioAssetPath)
+  let fallbackStarted = false
+  const fallbackToSpeech = (): SpeechResult => {
+    if (fallbackStarted) return { ok: true }
+    fallbackStarted = true
+    stopActiveAudio()
+    const result = speakEnglish(text, { ...options, audioAssetPath: undefined }, callbacks)
+    if (!result.ok) callbacks.onError?.(result.message)
+    return result
+  }
+
+  activeAudio = audio
+  activeText = text
+  activeVoice = undefined
+  audio.preload = 'auto'
+  audio.volume = safeSpeechVolume(options.volume)
+  audio.playbackRate = safeSpeechRate(options.rate ?? defaultSpeechRate)
+  audio.onplay = () => {
+    if (activeAudio !== audio) return
+    notifySpeechState()
+    callbacks.onStart?.()
+  }
+  audio.onended = () => {
+    if (activeAudio !== audio) return
+    activeAudio = undefined
+    activeText = undefined
+    notifySpeechState()
+    callbacks.onEnd?.()
+  }
+  audio.onerror = () => { fallbackToSpeech() }
+  notifySpeechState()
+
+  try {
+    const playPromise = audio.play()
+    playPromise?.catch(() => { fallbackToSpeech() })
+    return { ok: true }
+  } catch {
+    return fallbackToSpeech()
+  }
+}
+
 export function setDefaultSpeechRate(rate: unknown): SpeechRate {
   defaultSpeechRate = safeSpeechRate(rate)
   return defaultSpeechRate
@@ -308,6 +415,11 @@ export function getDefaultSpeechRate(): SpeechRate {
 }
 
 export function pauseSpeaking(): void {
+  if (activeAudio && !activeAudio.paused) {
+    activeAudio.pause()
+    notifySpeechState()
+    return
+  }
   const synthesis = getSynthesis()
   if (!synthesis || (!synthesis.speaking && !synthesis.pending) || synthesis.paused) return
   synthesis.pause()
@@ -315,14 +427,20 @@ export function pauseSpeaking(): void {
 }
 
 export function resumeSpeaking(): void {
+  if (activeAudio?.paused) {
+    void activeAudio.play().catch(() => undefined)
+    notifySpeechState()
+    return
+  }
   const synthesis = getSynthesis()
   if (!synthesis?.paused) return
   synthesis.resume()
   notifySpeechState()
 }
 export function stopSpeaking(): void {
+  stopActiveAudio()
   const synthesis = getSynthesis()
-  if (!synthesis) return
+  if (!synthesis) { notifySpeechState(); return }
   if (activeUtterance) intentionallyCancelled.add(activeUtterance)
   synthesis.cancel()
   if (synthesis.paused) synthesis.resume()
@@ -335,9 +453,12 @@ export function stopSpeaking(): void {
 export function resetSpeechServiceForTests(): void {
   const synthesis = getSynthesis()
   if (synthesis && listeningForVoiceChanges) synthesis.removeEventListener('voiceschanged', handleVoicesChanged)
+  clearVoiceRefreshTimers()
+  stopActiveAudio()
   cachedVoices = []
   listeningForVoiceChanges = false
   activeUtterance = undefined
+  activeAudio = undefined
   activeText = undefined
   activeVoice = undefined
   lastError = undefined

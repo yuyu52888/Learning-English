@@ -4,6 +4,7 @@
 .learn-tabs button[aria-current="page"], .setting-options button[aria-pressed="true"], .rate-grid button[aria-pressed="true"], .support-mode-grid button[aria-pressed="true"] { border-color: var(--green); background: #e8f6ef; }
 
 .scenario-grid, .game-grid, .skill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .85rem; }
+.scenario-grid > *, .game-grid > *, .skill-grid > *, .scenario-stage > *, .scenario-speaker > *, .scenario-choice-row > *, .pair-board > *, .pair-word-row > * { min-width: 0; }
 .scenario-card, .game-card, .skill-card { display: grid; min-height: 150px; align-content: start; gap: .35rem; border: 1px solid var(--line); border-radius: 20px; padding: 1rem; text-align: left; color: var(--ink); background: #fff; box-shadow: 0 6px 20px rgb(31 73 67 / 7%); }
 button.scenario-card, button.game-card { cursor: pointer; }
 .scenario-card > span { display: grid; gap: .25rem; }
@@ -65,4 +66,17 @@ button.scenario-card, button.game-card { cursor: pointer; }
   .q-character.small { min-height: 80px; transform: scale(.65); transform-origin: top center; }
   .pair-pictures [role="img"] { font-size: 2.2rem; }
   .scenario-choice-row { grid-template-columns: minmax(0, 1fr) 48px; }
+}
+@media (max-width: 420px) {
+  .learn-tabs, .setting-options, .rate-grid, .support-mode-grid { grid-template-columns: 1fr; }
+  .scenario-speaker { grid-template-columns: 1fr; justify-items: start; }
+  .scenario-choice-row, .pair-word-row { grid-template-columns: 1fr; }
+  .scenario-choice-row > .speak-button { width: 100%; }
+  .pair-words, .pair-pictures { grid-template-columns: 1fr; }
+  .scenario-audio-row > button, .scenario-actions > button, .audio-actions > button, .hint-actions > button { flex: 1 1 100%; }
+}
+
+@media (max-width: 340px) {
+  .scenario-grid, .game-grid, .skill-grid { grid-template-columns: minmax(0, 1fr); }
+  .speech-bubble, .dialogue-bubble { padding: .8rem; }
 }

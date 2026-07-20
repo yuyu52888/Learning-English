@@ -44,7 +44,7 @@ export function AlphabetPage({ navigate }: { navigate: (page: AppPage) => void }
       <div className="module-title-row"><button type="button" className="secondary-button" onClick={() => setView('list')}>← 字母總覽</button><div><p className="eyebrow">Alphabet lesson {selected.lessonOrder}/26</p><h1>{selected.uppercase} {selected.lowercase}</h1></div></div>
       <section className="letter-hero" aria-labelledby="letter-name-title">
         <LearningVisual asset={selected.imageAsset}/>
-        <div><p className="eyebrow">字母名稱</p><h2 id="letter-name-title">{selected.letterName}</h2><p>{selected.explanationZhTw}</p><SpeakButton text={selected.letterNameAudioText} label="播放字母名稱" buttonText="播放字母名稱" sourceType="instruction"/></div>
+        <div><p className="eyebrow">字母名稱</p><h2 id="letter-name-title">{selected.letterName}</h2><p>{selected.explanationZhTw}</p><SpeakButton text={selected.letterNameAudioText} label="播放字母名稱" buttonText="播放字母名稱" sourceType="instruction" audioAssetPath={selected.audioAssetPath}/></div>
         <div className="letter-status"><strong>{completed.has(selected.id) ? '已學習' : mastery ? '學習中' : '未學習'}</strong><span>熟練度 {mastery}%</span><span>練習 {attempts} 次</span><span>{lastPractice ? '最近：' + new Date(lastPractice).toLocaleDateString('zh-TW') : '尚無練習紀錄'}</span></div>
       </section>
       <section className="module-section sound-explanation" aria-labelledby="common-sound-title">
@@ -52,8 +52,8 @@ export function AlphabetPage({ navigate }: { navigate: (page: AppPage) => void }
         {selected.additionalSoundIds.length ? <p className="gentle-feedback">這個字母還有其他常見用法，現在先學最容易辨認的一種。</p> : null}
       </section>
       <section className="module-section" aria-labelledby="examples-title"><div className="section-heading"><h2 id="examples-title">生活單字</h2><span>圖片、單字與句子一起學</span></div><div className="example-learning-grid">{selected.examples.map((example) => <article key={example.id}>
-        <LearningVisual asset={example.imageAsset}/><div className="example-word-title"><div><strong>{example.word}</strong><span>{example.meaningZhTw}</span></div><SpeakButton text={example.audioText} label="播放範例單字" compact sourceType="example"/></div>
-        <p>{example.sentenceEn}<small>{example.sentenceZhTw}</small></p><SpeakButton text={example.sentenceEn} label="播放完整例句" buttonText="聽例句" sourceType="example"/>
+        <LearningVisual asset={example.imageAsset}/><div className="example-word-title"><div><strong>{example.word}</strong><span>{example.meaningZhTw}</span></div><SpeakButton text={example.audioText} label="播放範例單字" compact sourceType="example" audioAssetPath={example.wordAudioPath}/></div>
+        <p>{example.sentenceEn}<small>{example.sentenceZhTw}</small></p><SpeakButton text={example.sentenceEn} label="播放完整例句" buttonText="聽例句" sourceType="example" audioAssetPath={example.sentenceAudioPath}/>
       </article>)}</div></section>
       <section className="module-section"><SpeechRateControl label="所有字母與範例語速"/><p className="privacy-note">語速會套用到字母名稱、單字、例句與練習，重新載入後仍保留。</p></section>
       <div className="module-actions"><button type="button" className="secondary-button" disabled={!neighbors.previous} onClick={() => neighbors.previous && open(neighbors.previous.id)}>← 上一個字母</button><button type="button" className="gentle-button" onClick={() => setView('practice')}>開始短練習</button><button type="button" className="primary-button" onClick={async () => { await completeAlphabetLetter(selected.id); setMessage(selected.uppercase + ' 已標記完成！') }}>{completed.has(selected.id) ? '已完成本字母' : '完成本字母'}</button><button type="button" className="secondary-button" disabled={!neighbors.next} onClick={() => neighbors.next && open(neighbors.next.id)}>下一個字母 →</button></div>

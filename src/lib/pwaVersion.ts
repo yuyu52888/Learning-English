@@ -1,1 +1,1 @@
-export const PWA_CACHE_ID = 'english-quest-learning-v6'
+export const PWA_CACHE_ID = 'english-quest-learning-v7'

@@ -14,6 +14,7 @@ describe('PWA cache 更新', () => {
           'english-quest-speech-v3-precache',
           'english-quest-learning-v4-precache',
           'english-quest-learning-v5-precache',
+          'english-quest-learning-v6-precache',
           'unrelated-cache',
         ])),
         delete: deleteCache,
@@ -27,9 +28,10 @@ describe('PWA cache 更新', () => {
       'english-quest-speech-v3-precache',
       'english-quest-learning-v4-precache',
       'english-quest-learning-v5-precache',
+      'english-quest-learning-v6-precache',
     ])
-    expect(deleteCache).toHaveBeenCalledTimes(4)
-    expect(deleteCache).not.toHaveBeenCalledWith('english-quest-learning-v6-precache')
+    expect(deleteCache).toHaveBeenCalledTimes(5)
+    expect(deleteCache).not.toHaveBeenCalledWith('english-quest-learning-v7-precache')
     expect(deleteCache).not.toHaveBeenCalledWith('unrelated-cache')
   })
 })

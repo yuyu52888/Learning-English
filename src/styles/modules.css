@@ -1,4 +1,5 @@
 .learning-modules > div:last-child { display: grid; gap: .8rem; }
+.learning-modules, .module-page-header > *, .module-progress-card > *, .module-section > *, .practice-card > *, .module-title-row > *, .example-word-title > *, .phonics-path li button > *, .cvc-word-layout > * { min-width: 0; }
 .module-entry {
   display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; min-height: 126px; align-items: center; gap: 1rem;
   width: 100%; border: 1px solid var(--line); border-radius: 24px; padding: 1rem; background: #fff; cursor: pointer; text-align: left;
@@ -30,7 +31,7 @@
 .module-progress-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem; margin: 1rem 0; padding: 1rem; border: 1px solid var(--line); border-radius: 20px; background: #fff; }
 .module-section, .practice-card { margin-top: 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: 22px; background: #fff; box-shadow: 0 6px 18px rgb(31 73 67 / 6%); }
 .module-section > h2:first-child, .practice-card > h2:first-child { margin-top: 0; }
-.module-title-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.module-title-row { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 1rem; margin-bottom: 1rem; }
 .module-title-row h1, .module-title-row h2, .module-title-row p { margin: .15rem 0; }
 .module-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .65rem; margin-top: 1rem; }
 .module-actions > button { flex: 1 1 150px; }
@@ -56,7 +57,7 @@
 .sound-explanation { border-left: 6px solid #d7983f; }
 .example-learning-grid, .sound-card-grid { display: grid; gap: .9rem; }
 .example-learning-grid article, .sound-card { display: grid; gap: .65rem; min-width: 0; border: 1px solid var(--line); border-radius: 18px; padding: .9rem; background: #fbfdfb; }
-.example-word-title { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.example-word-title { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 .example-word-title > div { display: grid; }
 .example-word-title strong { font-size: 1.35rem; }
 .example-word-title span, .example-learning-grid p small { color: var(--muted); }
@@ -95,15 +96,15 @@
 .phonics-path li button > span:last-child { color: var(--muted); font-size: .7rem; text-align: right; }
 .phonics-path small { color: var(--muted); }
 .stage-number { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 50%; color: #fff; background: var(--green); font-weight: 900; }
-.phonics-quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .8rem; margin-top: 1rem; }
+.phonics-quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin-top: 1rem; }
 .goal-list { display: grid; gap: .4rem; padding-left: 1.4rem; }
-.concept-compare { display: grid; grid-template-columns: repeat(2, 1fr); gap: .8rem; }
+.concept-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
 .concept-compare article { display: grid; gap: .55rem; border-radius: 16px; padding: .8rem; background: #f4faf6; }
 .mouth-tip { border-left: 4px solid #df9b41; padding: .55rem .7rem; background: #fff8e8; }
 .sound-examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: .55rem; }
 .sound-examples > div { display: grid; justify-items: center; gap: .25rem; border-radius: 14px; padding: .55rem; background: #fff; text-align: center; }
 .sound-examples > div > span:not(.learning-visual) { color: var(--muted); font-size: .8rem; }
-.cvc-word-layout { display: grid; grid-template-columns: 190px 1fr; align-items: center; gap: 1rem; }
+.cvc-word-layout { display: grid; grid-template-columns: 190px minmax(0, 1fr); align-items: center; gap: 1rem; }
 .cvc-word-layout p { display: grid; }
 .cvc-word-layout small { color: var(--muted); }
 .cvc-steps { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -140,4 +141,25 @@
   .segment-audio-grid { grid-template-columns: 1fr; }
   .phonics-path li button { grid-template-columns: auto minmax(0, 1fr); }
   .phonics-path li button > span:last-child { grid-column: 2; text-align: left; }
+}
+
+@media (max-width: 420px) {
+  .module-entry { grid-template-columns: 54px minmax(0, 1fr); }
+  .module-entry strong { font-size: 1.05rem; }
+  .entry-art { min-height: 58px; border-radius: 16px; }
+  .entry-art i { width: 27px; height: 37px; margin: -6px; font-size: 1.1rem; }
+  .letter-hero { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .letter-hero .learning-visual { width: min(100%, 130px); }
+  .letter-status { width: 100%; grid-column: 1; text-align: left; }
+  .module-actions > button { flex-basis: 100%; }
+  .phonics-quick-grid, .module-choice-grid { grid-template-columns: 1fr; }
+  .phonics-path li button { grid-template-columns: 1fr; justify-items: start; }
+  .phonics-path li button > span:last-child { grid-column: 1; }
+  .letter-sequence { font-size: 1.6rem; letter-spacing: .06em; }
+  .cvc-steps button { flex: 1 1 100%; }
+}
+
+@media (max-width: 340px) {
+  .alphabet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filter-row button { flex: 1 1 44%; padding-right: .45rem; padding-left: .45rem; }
 }

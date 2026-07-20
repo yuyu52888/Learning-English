@@ -11,11 +11,12 @@ interface SpeakButtonProps {
   rate?: SpeechRate
   sourceType?: SpeechSourceType
   onPlay?: () => void
+  audioAssetPath?: string
 }
 
-export function SpeakButton({ text, label = '播放英文發音', buttonText = '聽發音', compact = false, rate, sourceType = 'vocabulary', onPlay }: SpeakButtonProps) {
+export function SpeakButton({ text, label = '播放英文發音', buttonText = '聽發音', compact = false, rate, sourceType = 'vocabulary', onPlay, audioAssetPath }: SpeakButtonProps) {
   const { settings } = useQuest()
-  const { message: speechMessage, speak, status } = useSpeech(settings.speechLocale)
+  const { message: speechMessage, speak, status } = useSpeech(settings.speechLocale, settings.voiceSelectionMode === 'manual' ? settings.selectedEnglishVoiceId : undefined)
   const [localMessage, setLocalMessage] = useState<string>()
 
   const handleClick = () => {
@@ -25,7 +26,7 @@ export function SpeakButton({ text, label = '播放英文發音', buttonText = '
       return
     }
     onPlay?.()
-    speak(text, { rate: rate ?? settings.speechRate, pitch: 1, volume: 1, sourceType })
+    speak(text, { rate: rate ?? settings.speechRate, pitch: 1, volume: settings.speechVolume, sourceType, audioAssetPath })
   }
 
   const message = localMessage ?? speechMessage

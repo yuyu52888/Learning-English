@@ -1,4 +1,4 @@
-import type { AppSettings, LearningSupportMode, SpeechRate } from '../types'
+import type { AppSettings, LearningSupportMode, SpeechLocale, SpeechRate } from '../types'
 
 export const SPEECH_RATE_OPTIONS: ReadonlyArray<{ value: SpeechRate; label: string }> = [
   { value: 0.6, label: '很慢' },
@@ -9,6 +9,7 @@ export const SPEECH_RATE_OPTIONS: ReadonlyArray<{ value: SpeechRate; label: stri
 
 const rates = new Set<number>(SPEECH_RATE_OPTIONS.map((option) => option.value))
 const supportModes = new Set<LearningSupportMode>(['english-first', 'bilingual', 'beginner'])
+const speechLocales = new Set<SpeechLocale>(['en-US', 'en-GB', 'en-AU'])
 
 export function safeSpeechRate(value: unknown): SpeechRate {
   if (typeof value === 'number' && rates.has(value)) return value as SpeechRate
@@ -16,6 +17,17 @@ export function safeSpeechRate(value: unknown): SpeechRate {
   if (value === 0.68) return 0.6
   if (value === 0.82 || value === 0.85) return 0.9
   return 0.75
+}
+
+export function safeSpeechVolume(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return 1
+  return Math.round(Math.min(1, Math.max(0, value)) * 10) / 10
+}
+
+function optionalVoiceText(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined
+  const text = value.trim()
+  return text && text.length <= 240 ? text : undefined
 }
 
 export function normalizeSettings(value: Partial<AppSettings> | Record<string, unknown>, schemaVersion: number): AppSettings {
@@ -26,8 +38,13 @@ export function normalizeSettings(value: Partial<AppSettings> | Record<string, u
     id: 'global',
     schemaVersion,
     activeProfileId: typeof value.activeProfileId === 'string' ? value.activeProfileId : undefined,
-    speechLocale: value.speechLocale === 'en-GB' ? 'en-GB' : 'en-US',
+    speechLocale: speechLocales.has(value.speechLocale as SpeechLocale) ? value.speechLocale as SpeechLocale : 'en-US',
     speechRate: safeSpeechRate(value.speechRate),
+    speechVolume: safeSpeechVolume(value.speechVolume),
+    voiceSelectionMode: value.voiceSelectionMode === 'manual' ? 'manual' : 'auto',
+    selectedEnglishVoiceId: optionalVoiceText(value.selectedEnglishVoiceId),
+    selectedEnglishVoiceName: optionalVoiceText(value.selectedEnglishVoiceName),
+    selectedEnglishVoiceLang: optionalVoiceText(value.selectedEnglishVoiceLang),
     speechEnabled: value.speechEnabled !== false,
     learningSupportMode: mode,
     largerText: value.largerText === true,

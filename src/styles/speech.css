@@ -1,4 +1,13 @@
 .speech-diagnostic { margin: .9rem 0; padding: .9rem; border: 1px solid var(--line); border-radius: 14px; background: #f5faf8; }
+.voice-settings { display: grid; min-width: 0; gap: .8rem; }
+.voice-settings > * { min-width: 0; }
+.voice-settings select { width: 100%; text-overflow: ellipsis; }
+.voice-settings > .secondary-button { justify-self: start; }
+.selected-voice-summary { display: grid; min-width: 0; gap: .15rem; border-radius: 12px; padding: .7rem; background: #edf7f2; }
+.selected-voice-summary span, .selected-voice-summary small { color: var(--muted); font-size: .78rem; }
+.selected-voice-summary strong, .selected-voice-summary small { overflow-wrap: anywhere; }
+.volume-field { margin-top: .15rem; }
+.volume-field input { width: 100%; min-height: 44px; accent-color: var(--green); }
 .speech-diagnostic h3 { margin: 0 0 .7rem; font-size: .95rem; }
 .speech-diagnostic dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; margin: 0; }
 .speech-diagnostic dl > div { min-width: 0; border-radius: 10px; padding: .55rem; background: #fff; }
@@ -9,4 +18,8 @@
 
 @media (min-width: 480px) {
   .speech-diagnostic dl { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .speech-diagnostic dl { grid-template-columns: 1fr; }
+  .voice-settings > .secondary-button { width: 100%; }
 }
