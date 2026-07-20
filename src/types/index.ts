@@ -6,6 +6,8 @@ export type LearningMode = '課程' | '複習' | '測驗' | '情境' | '遊戲' 
 export type LearningSupportMode = 'english-first' | 'bilingual' | 'beginner'
 export type TranslationDisplayMode = 'bilingual' | 'english-then-chinese' | 'english-challenge'
 export type SpeechRate = 0.6 | 0.75 | 0.9 | 1
+export type SpeechLocale = 'en-US' | 'en-GB' | 'en-AU'
+export type VoiceSelectionMode = 'auto' | 'manual'
 export type SpeechSourceType = 'vocabulary' | 'example' | 'dialogue' | 'dialogueChoice' | 'listeningQuestion' | 'answerFeedback' | 'instruction' | 'settingsTest'
 export type ExampleDifficulty = 1 | 2 | 3
 export type SkillArea = 'vocabulary' | 'image' | 'listening' | 'sentence' | 'dialogue'
@@ -29,6 +31,8 @@ export interface AlphabetExample {
   meaningZhTw: string
   imageAsset: LearningImageAsset
   audioText: string
+  wordAudioPath?: string
+  sentenceAudioPath?: string
   sentenceEn: string
   sentenceZhTw: string
   soundPosition: 'initial' | 'middle' | 'final'
@@ -41,6 +45,7 @@ export interface AlphabetLetter {
   lowercase: string
   letterName: string
   letterNameAudioText: string
+  audioAssetPath?: string
   primarySoundId: string
   additionalSoundIds: string[]
   explanationZhTw: string
@@ -90,6 +95,8 @@ export interface CvcWord {
   imageAsset: LearningImageAsset
   sentenceEn: string
   sentenceZhTw: string
+  wordAudioPath?: string
+  sentenceAudioPath?: string
 }
 
 export interface ModulePracticeRecord {
@@ -152,6 +159,7 @@ export interface VocabularyExample {
   zhTW: string
   sceneId?: string
   audioText: string
+  sentenceAudioPath?: string
 }
 
 export interface VocabularyVisual {
@@ -184,6 +192,8 @@ export interface VocabularyItem {
   exampleZhTW: string
   examples: VocabularyExample[]
   audioSrc?: string
+  wordAudioPath?: string
+  sentenceAudioPath?: string
   tags: string[]
 }
 
@@ -242,6 +252,7 @@ export interface DialogueStep {
   /** Compatibility alias for version-2 callers. */
   text: string
   audioText: string
+  audioAssetPath?: string
   choices: ScenarioChoice[]
   correctChoiceIds: string[]
   optionalHint?: string
@@ -344,8 +355,13 @@ export interface AppSettings {
   id: 'global'
   schemaVersion: number
   activeProfileId?: string
-  speechLocale: 'en-US' | 'en-GB'
+  speechLocale: SpeechLocale
   speechRate: SpeechRate
+  speechVolume: number
+  voiceSelectionMode: VoiceSelectionMode
+  selectedEnglishVoiceId?: string
+  selectedEnglishVoiceName?: string
+  selectedEnglishVoiceLang?: string
   speechEnabled: boolean
   /** Version-1/2 global mode retained while profile mode is authoritative. */
   learningSupportMode: LearningSupportMode

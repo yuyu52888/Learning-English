@@ -6,8 +6,8 @@ function yesNo(value: boolean): string {
   return value ? '是' : '否'
 }
 
-export function SpeechDiagnostics({ locale }: { locale: SpeechLocale }) {
-  const { supported, voices, englishVoices, selectedVoice, engineState } = useSpeech(locale)
+export function SpeechDiagnostics({ locale, preferredVoiceKey }: { locale: SpeechLocale; preferredVoiceKey?: string }) {
+  const { supported, voices, englishVoices, selectedVoice, engineState } = useSpeech(locale, preferredVoiceKey)
 
   return (
     <div className="speech-diagnostic" aria-live="polite">

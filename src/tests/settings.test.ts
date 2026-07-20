@@ -5,6 +5,8 @@ describe('第二階段設定 migration', () => {
   it('新安裝預設速度為 0.75 且預設 English first', () => {
     const settings = normalizeSettings({}, 2)
     expect(settings.speechRate).toBe(0.75)
+    expect(settings.speechVolume).toBe(1)
+    expect(settings.voiceSelectionMode).toBe('auto')
     expect(settings.learningSupportMode).toBe('english-first')
   })
 
@@ -14,5 +16,20 @@ describe('第二階段設定 migration', () => {
     expect(safeSpeechRate(0.85)).toBe(0.9)
     expect(safeSpeechRate(0)).toBe(0.75)
     expect(safeSpeechRate(4)).toBe(0.75)
+  })
+
+  it('舊版只有 speechRate 時安全補值，手動 voice 使用穩定 key 並支援 en-AU', () => {
+    const migrated = normalizeSettings({ speechRate: 0.75 }, 4)
+    expect(migrated).toMatchObject({ speechVolume: 1, voiceSelectionMode: 'auto', speechLocale: 'en-US' })
+
+    const manual = normalizeSettings({
+      speechLocale: 'en-AU',
+      speechVolume: 0.4,
+      voiceSelectionMode: 'manual',
+      selectedEnglishVoiceId: 'Karen|en-au|local',
+      selectedEnglishVoiceName: 'Karen',
+      selectedEnglishVoiceLang: 'en-AU',
+    }, 4)
+    expect(manual).toMatchObject({ speechLocale: 'en-AU', speechVolume: 0.4, voiceSelectionMode: 'manual', selectedEnglishVoiceName: 'Karen' })
   })
 })

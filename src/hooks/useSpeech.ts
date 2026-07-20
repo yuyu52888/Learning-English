@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  getEnglishVoices,
   getSpeechEngineState,
   isSpeechSupported,
+  playEnglish,
+  rankEnglishVoices,
   selectEnglishVoice,
-  speakEnglish,
   subscribeToSpeechState,
   subscribeToVoices,
   type SpeechEngineState,
@@ -15,7 +15,7 @@ import {
 
 type SpeechStatus = 'idle' | 'speaking' | 'error'
 
-export function useSpeech(locale: SpeechLocale = 'en-US') {
+export function useSpeech(locale: SpeechLocale = 'en-US', preferredVoiceKey?: string) {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([])
   const [engineState, setEngineState] = useState<SpeechEngineState>(() => getSpeechEngineState())
   const [status, setStatus] = useState<SpeechStatus>('idle')
@@ -33,12 +33,12 @@ export function useSpeech(locale: SpeechLocale = 'en-US') {
     }
   }, [])
 
-  const englishVoices = useMemo(() => getEnglishVoices(voices), [voices])
-  const selectedVoice = useMemo(() => selectEnglishVoice(voices, locale), [locale, voices])
+  const englishVoices = useMemo(() => rankEnglishVoices(voices, locale), [locale, voices])
+  const selectedVoice = useMemo(() => selectEnglishVoice(voices, locale, preferredVoiceKey), [locale, preferredVoiceKey, voices])
 
-  const speak = useCallback((text: string, options: Omit<SpeechOptions, 'locale' | 'preferredVoice'> = {}): SpeechResult => {
+  const speak = useCallback((text: string, options: Omit<SpeechOptions, 'locale' | 'preferredVoice' | 'preferredVoiceKey'> = {}): SpeechResult => {
     setMessage(undefined)
-    const result = speakEnglish(text, { ...options, locale, preferredVoice: selectedVoice }, {
+    const result = playEnglish(text, { ...options, locale, preferredVoice: selectedVoice }, {
       onStart: () => { if (mounted.current) setStatus('speaking') },
       onEnd: () => { if (mounted.current) setStatus('idle') },
       onError: (errorMessage) => {

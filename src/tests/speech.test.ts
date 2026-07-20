@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  createVoiceKey,
   getEnglishVoices,
+  playEnglish,
+  rankEnglishVoices,
   resetSpeechServiceForTests,
   selectEnglishVoice,
   speakEnglish,
@@ -154,4 +157,85 @@ describe('speech service', () => {
     expect(speak).toHaveBeenCalledTimes(2)
     expect(onError).toHaveBeenCalledWith(expect.stringContaining('語音'), 'voice-unavailable')
   })
+  it('自動模式優先自然英文 voice，且不把中文 default 當成英文語音', () => {
+    const plainUS = voice('English US', 'en-US')
+    const naturalGB = voice('Microsoft Ava Natural', 'en-GB')
+    const chineseDefault = voice('Chinese Default', 'zh-TW', { isDefault: true })
+    const candidates = [plainUS, chineseDefault, naturalGB]
+    expect(rankEnglishVoices(candidates, 'en-US')[0]).toBe(naturalGB)
+    expect(selectEnglishVoice(candidates, 'en-US')).toBe(naturalGB)
+    expect(selectEnglishVoice([chineseDefault], 'en-US')).toBeUndefined()
+  })
+
+  it('以穩定 voice key 恢復手動語音，保存語音不存在時安全回退', () => {
+    const enUS = voice('English US', 'en-US')
+    const enAU = voice('Karen', 'en-AU')
+    const savedKey = createVoiceKey(enAU)
+    expect(savedKey).not.toMatch(/^\d+$/)
+    expect(selectEnglishVoice([enUS, enAU], 'en-US', savedKey)).toBe(enAU)
+    expect(selectEnglishVoice([enUS], 'en-US', savedKey)).toBe(enUS)
+  })
+
+  it('套用指定 speechRate 與 volume', () => {
+    voices = [voice('English US', 'en-US')]
+    speakEnglish('apple', { rate: 0.9, volume: 0.4 })
+    const utterance = speak.mock.calls[0][0] as MockUtterance
+    expect(utterance.rate).toBe(0.9)
+    expect(utterance.volume).toBe(0.4)
+  })
+
+  it('Safari 未觸發 voiceschanged 時只做有限重讀，卸載後清除 timer', () => {
+    vi.useFakeTimers()
+    try {
+      const listener = vi.fn()
+      const unsubscribe = subscribeToVoices(listener)
+      voices = [voice('Samantha', 'en-US')]
+      vi.advanceTimersByTime(250)
+      expect(listener).toHaveBeenLastCalledWith(voices)
+      const callsBeforeUnmount = listener.mock.calls.length
+      unsubscribe()
+      vi.advanceTimersByTime(2000)
+      expect(listener).toHaveBeenCalledTimes(callsBeforeUnmount)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('Repository 本機音訊存在時優先播放，播放拒絕時回退 TTS', async () => {
+    let shouldFail = false
+    class MockAudio {
+      static instances: MockAudio[] = []
+      paused = true
+      currentTime = 0
+      preload = ''
+      volume = 1
+      playbackRate = 1
+      onplay: (() => void) | null = null
+      onended: (() => void) | null = null
+      onerror: (() => void) | null = null
+      constructor(public src: string) { MockAudio.instances.push(this) }
+      pause = vi.fn(() => { this.paused = true })
+      play = vi.fn(() => {
+        if (shouldFail) return Promise.reject(new Error('missing audio'))
+        this.paused = false
+        this.onplay?.()
+        return Promise.resolve()
+      })
+    }
+    Object.defineProperty(window, 'Audio', { configurable: true, value: MockAudio })
+
+    expect(playEnglish('apple', { audioAssetPath: '/audio/apple.mp3', rate: 0.9, volume: 0.5 }).ok).toBe(true)
+    expect(MockAudio.instances[0]).toMatchObject({ src: '/audio/apple.mp3', playbackRate: 0.9, volume: 0.5 })
+    expect(speak).not.toHaveBeenCalled()
+
+    resetSpeechServiceForTests()
+    shouldFail = true
+    voices = [voice('English US', 'en-US')]
+    playEnglish('banana', { audioAssetPath: '/audio/missing.mp3' })
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(speak).toHaveBeenCalledOnce()
+    expect((speak.mock.calls[0][0] as MockUtterance).text).toBe('banana')
+  })
+
 })

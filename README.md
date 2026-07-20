@@ -12,7 +12,7 @@ English Quest 是適合國小學生、手機直向優先的生活情境英文學
 - 10 個可執行小遊戲：情境找物、聽音選圖、圖片配對、句子排列、對話選句、快速分類、聽力賓果、聲音尋寶、角色任務、看圖快判斷。
 - 15 類核心測驗題：圖片選字、聽音選圖、聽音選字、英文選圖、配對、句子排序、句子填空、場景選句、自然回應、圖片真假、分類、對話選句、圖片選句、聽音選場景、找錯字。
 - 學習卡預設顯示繁中；正式測驗作答前以英文、圖片與語音為主，中文透過提示或答案回饋出現。每位學生可獨立使用英中同步、先英後中或英文挑戰模式。提示或重試答對會記錄，但不直接提升 Leitner 盒。
-- 全站共用 Web Speech service；語速為 0.6×／0.75×／0.9×／1×，預設 0.75×並持久保存。支援單字、例句、題目、單句與整段對話重播；聽力題逐題保存語速、播放、重播、變速、正確、反應時間與提示，以及英文 voice 診斷與瀏覽器預設 voice fallback。
+- 全站共用 Web Speech service；自動優先 Natural／Neural／Enhanced 等高品質英文 voice，也可手動選擇已偵測到的英文 voice、偏好 en-US／en-GB／en-AU 與調整音量。語音選擇、音量及 0.6×／0.75×／0.9×／1× 語速都會本機保存；沒有 voice 清單時仍交由瀏覽器英文預設語音播放，Repository 本機音檔可優先播放並於失敗時回退 TTS。
 - 5／10／20 題自適應測驗，優先安排錯題、常用提示與低熟練內容；錯題本與 Leitner 五盒排程。
 - 進度表分列單字理解、圖片辨識、英文聽力、句子理解、情境對話、提示次數、最近七天、主題與詳細題型紀錄。
 - 最多 6 位本機學生，暱稱、頭像、年級、獎勵、提示與學習紀錄互相隔離。
@@ -20,7 +20,7 @@ English Quest 是適合國小學生、手機直向優先的生活情境英文學
 - schema 4 IndexedDB migration；新增獨立 moduleProgress store，舊版學生、單字、對話、設定、進度、session 與 schema 1／2／3 JSON 備份不會被清除。
 - A–Z 字母模組含 26 個詳情、六種短練習與滑鼠／觸控描寫；Phonics 含六階段、五短母音、21 子音、12 CVC 與七種互動遊戲。
 - 字母名稱、單字、例句、發音說明與 CVC 全部共用全域 speech service 與 0.6／0.75／0.9／1 語速。
-- 可安裝、離線 App Shell、prompt 更新 Service Worker；v6 cache namespace 會清理舊版 English Quest cache。
+- 可安裝、離線 App Shell、prompt 更新 Service Worker；v7 cache namespace 會清理舊版 English Quest cache。
 - 手機／平板響應式、44px 觸控目標、鍵盤操作、較大字體、減少動態、休息提醒及基本無障礙檢查。
 - GitHub Actions CI 與 GitHub Pages 自動部署；base path 由 `GITHUB_REPOSITORY` 推導，不假設網域根目錄。
 
@@ -108,19 +108,19 @@ git push -u origin main
 
 1. 開啟 Pages 子路徑網址，確認無 404、Console 無錯誤。
 2. 建立學生並完成示範課，重新整理確認檔案仍存在。
-3. 在設定切換四種語速，播放測試句，重新整理確認選擇保存；檢查語音診斷的 voice、lang、speaking、pending、paused。
+3. 在設定選擇英文 voice、en-US／en-GB／en-AU 偏好、音量與四種語速，播放完整試聽句；重新整理確認選擇保存，並檢查語音診斷的 voice、lang、speaking、pending、paused。
 4. 在場景探索播放單字與例句；在情境對話完成三回合，測試單句慢速、整段播放及提示。
 5. 完成圖片配對與至少另一個小遊戲，確認錯誤可重試、完成後有結果與重玩。
 6. 完成 5 題測驗，確認出現五種題型；要求中文提示後再作答，進度頁應增加提示次數。
 7. 建立第二位學生，確認星星、Leitner 盒、技能分數與紀錄互不混用。
 8. 匯出 JSON 與 CSV；重設後匯入 JSON，驗證學生、進度與新版設定復原。
 9. 等 Service Worker 啟用後離線重新載入；重新部署時確認顯示「更新並重新載入」。
-10. 以 360×640、390×844、768×1024、1024×768 與桌面尺寸檢查無水平溢出且觸控按鈕可用。
+10. 以 320×568、360×800、375×667、390×844、412×915、430×932、768×1024、1024×768 與 915×412 橫向尺寸檢查無水平溢出、200% 字級不裁切且觸控按鈕可用。
 11. Android Chrome／桌面 Chrome 或 Edge 使用「安裝應用程式」；iPhone／iPad Safari 使用「分享 → 加入主畫面」，再重做語音與離線檢查。
 
 ## 清除舊 PWA 快取
 
-正常情況下新版啟動會刪除舊 `english-quest-*` cache，並由更新提示切換到 `english-quest-learning-v6`。若裝置仍顯示舊版：
+正常情況下新版啟動會刪除舊 `english-quest-*` cache，並由更新提示切換到 `english-quest-learning-v7`。若裝置仍顯示舊版：
 
 1. 關閉所有 English Quest 分頁與已安裝 PWA。
 2. Chrome／Edge DevTools → Application → Service Workers → **Unregister**。

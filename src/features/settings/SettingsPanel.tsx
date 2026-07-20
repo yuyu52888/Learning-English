@@ -7,6 +7,7 @@ import type { SpeechRate, TranslationDisplayMode } from '../../types'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { SpeakButton } from '../../components/SpeakButton'
 import { SpeechDiagnostics } from '../../components/SpeechDiagnostics'
+import { VoiceSettings } from '../../components/VoiceSettings'
 
 const translationModes: Array<{ value: TranslationDisplayMode; label: string; note: string }> = [
   { value: 'bilingual', label: '英中同步', note: '對話英文與繁體中文同時顯示' },
@@ -54,15 +55,15 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
   return <div className="panel-backdrop" role="presentation"><aside className="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
     <header><div><p className="eyebrow">本機偏好</p><h1 id="settings-title">設定</h1></div><button type="button" className="icon-button" onClick={onClose} aria-label="關閉設定">×</button></header>
     <section><h2>發音與閱讀</h2>
-      <label className="field">英文口音<select value={settings.speechLocale} onChange={(event) => patchSettings({ speechLocale: event.target.value as 'en-US' | 'en-GB' })}><option value="en-US">美式英文 en-US</option><option value="en-GB">英式英文 en-GB</option></select></label>
+      <VoiceSettings/>
       <fieldset className="setting-options"><legend>語音速度：{settings.speechRate}×</legend><div className="rate-grid">{SPEECH_RATE_OPTIONS.map((option) => <button key={option.value} type="button" className={settings.speechRate === option.value ? 'selected' : ''} aria-pressed={settings.speechRate === option.value} onClick={() => patchSettings({ speechRate: option.value as SpeechRate })}><strong>{option.value}×</strong><span>{option.label}</span></button>)}</div></fieldset>
       {activeProfile ? <fieldset className="setting-options"><legend>{activeProfile.nickname} 的對話翻譯模式</legend><div className="support-mode-grid">{translationModes.map((mode) => <button key={mode.value} type="button" className={activeProfile.translationDisplayMode === mode.value ? 'selected' : ''} aria-pressed={activeProfile.translationDisplayMode === mode.value} onClick={() => void updateActiveProfile({ ...activeProfile, translationDisplayMode: mode.value })}><strong>{mode.label}</strong><small>{mode.note}</small></button>)}</div></fieldset> : null}
       <label className="toggle"><span><strong>英文發音</strong><small>使用裝置提供的 Web Speech voice</small></span><input type="checkbox" checked={settings.speechEnabled} onChange={(event) => patchSettings({ speechEnabled: event.target.checked })}/></label>
       <label className="toggle"><span><strong>較大字體</strong><small>適合需要更清楚閱讀的學生</small></span><input type="checkbox" checked={settings.largerText} onChange={(event) => patchSettings({ largerText: event.target.checked })}/></label>
       <label className="toggle"><span><strong>減少動態效果</strong><small>關閉非必要動畫</small></span><input type="checkbox" checked={settings.reducedMotion} onChange={(event) => patchSettings({ reducedMotion: event.target.checked })}/></label>
       <label className="toggle"><span><strong>20 分鐘休息提醒</strong><small>只提醒，不強制中斷</small></span><input type="checkbox" checked={settings.restReminder} onChange={(event) => patchSettings({ restReminder: event.target.checked })}/></label>
-      <SpeechDiagnostics locale={settings.speechLocale}/>
-      <SpeakButton text="Hello! Welcome to English Quest." label="測試英文語音" buttonText="測試英文語音" sourceType="settingsTest"/>
+      <SpeechDiagnostics locale={settings.speechLocale} preferredVoiceKey={settings.voiceSelectionMode === 'manual' ? settings.selectedEnglishVoiceId : undefined}/>
+      <SpeakButton text="Hello! Welcome to English Quest. Let’s learn English together." label="試聽英文語音" buttonText="試聽英文語音" sourceType="settingsTest"/>
     </section>
     <section><h2>家長／老師管理</h2>{adminOpen ? <div className="admin-tools">
       {activeProfile ? <label className="field">{activeProfile.nickname} 的年級<select value={activeProfile.grade} onChange={(event) => void updateActiveProfile({ ...activeProfile, grade: Number(event.target.value) })}>{[1, 2, 3, 4, 5, 6].map((grade) => <option key={grade} value={grade}>{grade} 年級</option>)}</select></label> : null}
