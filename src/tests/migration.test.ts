@@ -13,9 +13,9 @@ import { validateBackupText } from '../lib/export'
 describe('第三版資料遷移與學習證據', () => {
   beforeEach(async () => { await clearDatabaseForTests() })
 
-  it('新資料庫使用 schema 3、0.75 倍與 English-first', async () => {
+  it('新資料庫使用 schema 4、0.75 倍與 English-first', async () => {
     const settings = await initializeDatabase()
-    expect(settings.schemaVersion).toBe(3)
+    expect(settings.schemaVersion).toBe(4)
     expect(settings.speechRate).toBe(0.75)
     expect(settings.learningSupportMode).toBe('english-first')
   })
@@ -58,7 +58,7 @@ describe('第三版資料遷移與學習證據', () => {
     }))
     expect(result.ok).toBe(true)
     if (result.ok) {
-      expect(result.data.schemaVersion).toBe(3)
+      expect(result.data.schemaVersion).toBe(4)
       expect(result.data.profiles[0].stars).toBe(4)
       expect(result.data.settings[0].speechRate).toBe(0.9)
       expect(result.data.settings[0].learningSupportMode).toBe('english-first')

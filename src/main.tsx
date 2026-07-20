@@ -4,6 +4,8 @@ import { App } from './app/App'
 import './styles/global.css'
 import './styles/phase2.css'
 import './styles/phase3.css'
+import './styles/modules.css'
+import './styles/module-progress.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

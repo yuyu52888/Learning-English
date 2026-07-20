@@ -17,8 +17,10 @@ English Quest 是適合國小學生、手機直向優先的生活情境英文學
 - 進度表分列單字理解、圖片辨識、英文聽力、句子理解、情境對話、提示次數、最近七天、主題與詳細題型紀錄。
 - 最多 6 位本機學生，暱稱、頭像、年級、獎勵、提示與學習紀錄互相隔離。
 - 家長／老師管理、可選 4 位本機 PIN、CSV UTF-8 BOM 匯出、JSON 完整備份／驗證／原子還原。
-- schema 3 IndexedDB migration；舊版學生、設定、進度、session 與 schema 1／2 JSON 備份會補上新欄位，不刪除既有紀錄。
-- 可安裝、離線 App Shell、prompt 更新 Service Worker；v5 cache namespace 會清理舊版 English Quest cache。
+- schema 4 IndexedDB migration；新增獨立 moduleProgress store，舊版學生、單字、對話、設定、進度、session 與 schema 1／2／3 JSON 備份不會被清除。
+- A–Z 字母模組含 26 個詳情、六種短練習與滑鼠／觸控描寫；Phonics 含六階段、五短母音、21 子音、12 CVC 與七種互動遊戲。
+- 字母名稱、單字、例句、發音說明與 CVC 全部共用全域 speech service 與 0.6／0.75／0.9／1 語速。
+- 可安裝、離線 App Shell、prompt 更新 Service Worker；v6 cache namespace 會清理舊版 English Quest cache。
 - 手機／平板響應式、44px 觸控目標、鍵盤操作、較大字體、減少動態、休息提醒及基本無障礙檢查。
 - GitHub Actions CI 與 GitHub Pages 自動部署；base path 由 `GITHUB_REPOSITORY` 推導，不假設網域根目錄。
 
@@ -60,19 +62,19 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-`npm run test:e2e` 以 `/english-quest-pwa/` 子路徑啟動 production PWA，驗證首次使用、課程、五類連續題型、提示、情境對話、觸控圖片配對、語速持久化、多學生隔離、備份還原、離線、Service Worker 更新、手機／平板與 axe 基本無障礙。
+`npm run test:e2e` 以正式 `/Learning-English/` 子路徑啟動 production PWA，驗證首次使用、Alphabet、Phonics、課程、提示、情境、語速持久化、多學生隔離、備份還原、離線、Service Worker、手機／平板與基本無障礙。
 
 獨立檢查 production 產物：
 
 ```powershell
-$env:GITHUB_REPOSITORY='your-name/english-quest-pwa'
+$env:GITHUB_REPOSITORY='yuyu52888/Learning-English'
 npm run build
 node scripts/check-build.mjs
 ```
 
 ## 資料格式與相容性
 
-- IndexedDB 目前 `schemaVersion` 為 3，沿用既有 object stores 與複合 key；開啟資料庫時在同一交易中補齊設定、進度與 session 新欄位。
+- IndexedDB 目前 `schemaVersion` 為 4；沿用既有 stores 與複合 key，另新增 per-profile `moduleProgress`，不清除舊單字、對話或測驗紀錄。
 - 舊語速 0.68 對應 0.6；0.82／0.85 對應 0.9；缺少或無效值使用 0.75。
 - JSON 匯入限制 5 MB，接受 schema 1、2 或 3，先完整驗證與正規化，再以單一 transaction 替換；失敗不破壞原資料。
 - CSV 新增提示、重試、題型、情境、五項技能與聽力播放／變速統計欄位；既有基礎欄位保留。
@@ -87,7 +89,7 @@ git init
 git add .
 git commit -m "Upgrade English Quest learning experience"
 git branch -M main
-git remote add origin https://github.com/YOUR_NAME/english-quest-pwa.git
+git remote add origin https://github.com/yuyu52888/Learning-English.git
 git push -u origin main
 ```
 
@@ -118,7 +120,7 @@ git push -u origin main
 
 ## 清除舊 PWA 快取
 
-正常情況下新版啟動會刪除舊 `english-quest-*` cache，並由更新提示切換到 `english-quest-learning-v5`。若裝置仍顯示舊版：
+正常情況下新版啟動會刪除舊 `english-quest-*` cache，並由更新提示切換到 `english-quest-learning-v6`。若裝置仍顯示舊版：
 
 1. 關閉所有 English Quest 分頁與已安裝 PWA。
 2. Chrome／Edge DevTools → Application → Service Workers → **Unregister**。

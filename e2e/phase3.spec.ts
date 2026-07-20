@@ -137,7 +137,7 @@ test('測驗作答後才顯示中文，聽力可變速重播且重新載入仍�
   await expect(page.getByRole('button', { name: /0\.6×.*很慢/ })).toHaveAttribute('aria-pressed', 'true')
 })
 
-test('schema 1 舊學生與學習進度升級到 schema 3 後仍存在', async ({ page }) => {
+test('schema 1 舊學生與學習進度升級到 schema 4 後仍存在', async ({ page }) => {
   await page.goto('./manifest.webmanifest')
   await page.evaluate(async () => {
     await new Promise<void>((resolve, reject) => {
@@ -176,5 +176,5 @@ test('schema 1 舊學生與學習進度升級到 schema 3 後仍存在', async (
     }
     request.onerror = () => reject(request.error)
   }))
-  expect(migrated).toEqual({ mode: 'bilingual', box: 3, version: 3 })
+  expect(migrated).toEqual({ mode: 'bilingual', box: 3, version: 4 })
 })

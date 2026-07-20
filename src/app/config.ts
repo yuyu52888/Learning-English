@@ -1,8 +1,8 @@
 export const APP_CONFIG = {
   nameZhTW: '英語小探險',
   nameEn: 'English Quest',
-  repositoryName: 'english-quest-pwa',
-  schemaVersion: 3,
+  repositoryName: 'Learning-English',
+  schemaVersion: 4,
   maxProfiles: 6,
   maxNicknameLength: 20,
   restReminderMinutes: 20,
