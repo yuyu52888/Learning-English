@@ -127,6 +127,21 @@ export interface ModulePracticeRecord {
   completedAt: string
 }
 
+export interface VocabularyWordStat {
+  wordId: string
+  attempts: number
+  correct: number
+  firstTryCorrect: number
+  spellingAttempts: number
+  spellingCorrect: number
+  speechAttempts: number
+  speechCorrect: number
+  hintCount: number
+  recentWrongCount: number
+  weaknessScore: number
+  lastPracticedAt: string | null
+}
+
 export interface ModuleProgress {
   profileId: string
   alphabetLettersCompleted: string[]
@@ -141,6 +156,19 @@ export interface ModuleProgress {
   initialSoundAccuracy: number
   cvcBlendingAccuracy: number
   phonicsPracticeMinutes: number
+  vocabularyQuizAttempts: number
+  vocabularyQuizSessionsCompleted: number
+  vocabularyQuizQuestionsAnswered: number
+  vocabularyQuizCorrect: number
+  vocabularyQuizFirstTryCorrect: number
+  vocabularySpellingAttempts: number
+  vocabularySpellingCorrect: number
+  vocabularySpeechAttempts: number
+  vocabularySpeechCorrect: number
+  vocabularyHintUsage: number
+  vocabularyWordStats: Record<string, VocabularyWordStat>
+  weakWords: string[]
+  lastVocabularyQuizAt?: string
   lastAlphabetPracticeAt?: string
   lastPhonicsPracticeAt?: string
   practiceHistory: ModulePracticeRecord[]

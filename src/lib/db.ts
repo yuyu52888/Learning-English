@@ -9,7 +9,7 @@ import { normalizeProfile } from './profile'
 import { normalizeSettings } from './settings'
 import { validateProfileInput } from './validation'
 
-import { emptyModuleProgress, normalizeModuleProgress, withPracticeRecord } from './moduleProgress'
+import { emptyModuleProgress, normalizeModuleProgress, updateVocabularyQuestionProgress, withPracticeRecord, type VocabularyQuestionProgressInput } from './moduleProgress'
 interface QuestDatabase extends DBSchema {
   profiles: { key: string; value: Profile; indexes: { 'by-created': string } }
   wordProgress: { key: [string, string]; value: WordProgress; indexes: { 'by-profile': string; 'by-review': string } }
@@ -178,6 +178,14 @@ export async function recordModulePractice(profileId: string, input: ModulePract
   return updated
 }
 
+
+export async function recordVocabularyQuizQuestion(profileId: string, input: VocabularyQuestionProgressInput, sessionCompleted = false): Promise<ModuleProgress> {
+  const current = await getModuleProgress(profileId)
+  const updated = updateVocabularyQuestionProgress(current, input)
+  const completed = sessionCompleted ? normalizeModuleProgress({ ...updated, vocabularyQuizAttempts: updated.vocabularyQuizAttempts + 1, vocabularyQuizSessionsCompleted: updated.vocabularyQuizSessionsCompleted + 1 }) : updated
+  await saveModuleProgress(completed)
+  return completed
+}
 export async function completeAlphabetLetter(profileId: string, letterId: string): Promise<ModuleProgress> {
   const current = await getModuleProgress(profileId)
   const updated = normalizeModuleProgress({

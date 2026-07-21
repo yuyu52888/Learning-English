@@ -36,6 +36,7 @@ describe('資料匯出與匯入驗證', () => {
       uppercaseAccuracy: 90, lowercaseAccuracy: 80, letterListeningAccuracy: 70,
       phonicsLessonsCompleted: ['short-vowels'], phonicsSoundMastery: { 'short-a': 85 },
       shortVowelAccuracy: 75, initialSoundAccuracy: 60, cvcBlendingAccuracy: 50, phonicsPracticeMinutes: 2,
+      vocabularyQuizAttempts: 0, vocabularyQuizSessionsCompleted: 0, vocabularyQuizQuestionsAnswered: 0, vocabularyQuizCorrect: 0, vocabularyQuizFirstTryCorrect: 0, vocabularySpellingAttempts: 0, vocabularySpellingCorrect: 0, vocabularySpeechAttempts: 0, vocabularySpeechCorrect: 0, vocabularyHintUsage: 0, vocabularyWordStats: {}, weakWords: [],
       practiceHistory: [{ id: 'm1', profileId: 'p1', module: 'phonics' as const, activityType: 'short-vowel-sort' as const, itemIds: ['short-a'], correctCount: 3, questionCount: 4, durationSeconds: 60, completedAt: '2026-07-18T00:02:00Z' }],
     }
     const csv = sessionsToCsv([session], [profile], [module])

@@ -15,6 +15,7 @@ export function emptyModuleProgress(profileId: string): ModuleProgress {
     initialSoundAccuracy: 0,
     cvcBlendingAccuracy: 0,
     phonicsPracticeMinutes: 0,
+    vocabularyQuizAttempts: 0, vocabularyQuizSessionsCompleted: 0, vocabularyQuizQuestionsAnswered: 0, vocabularyQuizCorrect: 0, vocabularyQuizFirstTryCorrect: 0, vocabularySpellingAttempts: 0, vocabularySpellingCorrect: 0, vocabularySpeechAttempts: 0, vocabularySpeechCorrect: 0, vocabularyHintUsage: 0, vocabularyWordStats: {}, weakWords: [],
     practiceHistory: [],
   }
 }
@@ -84,3 +85,15 @@ export function withPracticeRecord(progress: ModuleProgress, record: ModulePract
     practiceHistory: history,
   })
 }
+
+export interface VocabularyQuestionProgressInput { wordId: string; mode: 'spelling' | 'speech'; correct: boolean; firstTryCorrect: boolean; hintCount: number; completedAt?: string }
+export function updateVocabularyQuestionProgress(progress: ModuleProgress, input: VocabularyQuestionProgressInput): ModuleProgress {
+  const previous = progress.vocabularyWordStats[input.wordId] ?? { wordId: input.wordId, attempts: 0, correct: 0, firstTryCorrect: 0, spellingAttempts: 0, spellingCorrect: 0, speechAttempts: 0, speechCorrect: 0, hintCount: 0, recentWrongCount: 0, weaknessScore: 0, lastPracticedAt: null }
+  const spelling = input.mode === 'spelling'; const nextWrong = input.correct ? 0 : previous.recentWrongCount + 1
+  const weaknessScore = Math.max(0, previous.weaknessScore + (input.correct && input.firstTryCorrect ? -1 : input.correct ? 1 : 2))
+  const stat = { ...previous, attempts: previous.attempts + 1, correct: previous.correct + Number(input.correct), firstTryCorrect: previous.firstTryCorrect + Number(input.correct && input.firstTryCorrect), spellingAttempts: previous.spellingAttempts + Number(spelling), spellingCorrect: previous.spellingCorrect + Number(spelling && input.correct), speechAttempts: previous.speechAttempts + Number(!spelling), speechCorrect: previous.speechCorrect + Number(!spelling && input.correct), hintCount: previous.hintCount + Math.max(0, input.hintCount), recentWrongCount: nextWrong, weaknessScore, lastPracticedAt: input.completedAt ?? new Date().toISOString() }
+  const stats = { ...progress.vocabularyWordStats, [input.wordId]: stat }
+  const weakWords = Object.values(stats).filter((item) => item.weaknessScore > 0).sort((a, b) => b.weaknessScore - a.weaknessScore).map((item) => item.wordId)
+  return normalizeModuleProgress({ ...progress, vocabularyQuizQuestionsAnswered: progress.vocabularyQuizQuestionsAnswered + 1, vocabularyQuizCorrect: progress.vocabularyQuizCorrect + Number(input.correct), vocabularyQuizFirstTryCorrect: progress.vocabularyQuizFirstTryCorrect + Number(input.correct && input.firstTryCorrect), vocabularySpellingAttempts: progress.vocabularySpellingAttempts + Number(spelling), vocabularySpellingCorrect: progress.vocabularySpellingCorrect + Number(spelling && input.correct), vocabularySpeechAttempts: progress.vocabularySpeechAttempts + Number(!spelling), vocabularySpeechCorrect: progress.vocabularySpeechCorrect + Number(!spelling && input.correct), vocabularyHintUsage: progress.vocabularyHintUsage + Math.max(0, input.hintCount), vocabularyWordStats: stats, weakWords, lastVocabularyQuizAt: input.completedAt ?? new Date().toISOString() })
+}
+export function buildVocabularyQuizSummary(progress: ModuleProgress) { return { attempts: progress.vocabularyQuizQuestionsAnswered, correct: progress.vocabularyQuizCorrect, spellingAccuracy: progress.vocabularySpellingAttempts ? Math.round(progress.vocabularySpellingCorrect / progress.vocabularySpellingAttempts * 100) : 0, speechAccuracy: progress.vocabularySpeechAttempts ? Math.round(progress.vocabularySpeechCorrect / progress.vocabularySpeechAttempts * 100) : 0, weakWords: progress.weakWords } }
