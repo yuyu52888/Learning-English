@@ -51,12 +51,13 @@ test('首頁進入 ABC、學習 A、播放名稱和 apple 並完成大小寫配�
     expect.objectContaining({ text: 'apple', rate: 0.5, lang: 'en-US', volume: 1 }),
   ]))
   await page.getByRole('button', { name: '開始短練習' }).click()
-  await page.getByRole('button', { name: /大寫配小寫/ }).click()
-  for (const answer of ['a', 'd', 'g']) {
-    await page.getByRole('button', { name: answer, exact: true }).click()
-    if (answer !== 'g') await expect(page.getByText('答對了！你找到正確答案。')).toBeVisible()
+  await expect(page.getByRole('heading', { name: /聽字母名稱|選出大寫/ })).toBeVisible()
+  for (let index = 0; index < 5; index += 1) {
+    const choice = page.locator('.alphabet-practice-v2 .module-choice-grid button').first()
+    await choice.click()
+    if (index < 4) { await expect(choice).toBeDisabled(); await expect(choice).toBeEnabled() }
   }
-  await expect(page.getByRole('heading', { name: '大寫配小寫完成！' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '字母短練習完成！' })).toBeVisible()
   const stored = await page.evaluate(async () => new Promise<{ history: number; accuracy: number }>((resolve, reject) => {
     const request = indexedDB.open('english-quest')
     request.onsuccess = () => {
