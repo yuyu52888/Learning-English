@@ -33,3 +33,9 @@ describe('第二階段設定 migration', () => {
     expect(manual).toMatchObject({ speechLocale: 'en-AU', speechVolume: 0.4, voiceSelectionMode: 'manual', selectedEnglishVoiceName: 'Karen' })
   })
 })
+
+
+it('KK 音標設定預設開啟，並保留關閉值', () => {
+  expect(normalizeSettings({}, 5).kkDisplayEnabled).toBe(true)
+  expect(normalizeSettings({ kkDisplayEnabled: false }, 5).kkDisplayEnabled).toBe(false)
+})

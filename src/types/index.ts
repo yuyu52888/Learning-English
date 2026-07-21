@@ -379,6 +379,7 @@ export interface AppSettings {
   selectedEnglishVoiceName?: string
   selectedEnglishVoiceLang?: string
   speechEnabled: boolean
+  kkDisplayEnabled: boolean
   /** Version-1/2 global mode retained while profile mode is authoritative. */
   learningSupportMode: LearningSupportMode
   largerText: boolean

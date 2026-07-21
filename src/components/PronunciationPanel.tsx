@@ -1,7 +1,10 @@
-﻿import type { WordPronunciation } from '../types'
+import type { WordPronunciation } from '../types'
+import { useQuest } from '../app/QuestContext'
 import { SpeakButton } from './SpeakButton'
 
 export function KkPhoneticBadge({ pronunciation, text }: { pronunciation: WordPronunciation; text?: string }) {
+  const { settings } = useQuest()
+  if (!settings.kkDisplayEnabled) return null
   return <span className="kk-badge" title={pronunciation.notesZhTw}>{text ? `${text} ` : ''}KK：{pronunciation.kk}</span>
 }
 

@@ -47,6 +47,7 @@ export function normalizeSettings(value: Partial<AppSettings> | Record<string, u
     selectedEnglishVoiceName: optionalVoiceText(value.selectedEnglishVoiceName),
     selectedEnglishVoiceLang: optionalVoiceText(value.selectedEnglishVoiceLang),
     speechEnabled: value.speechEnabled !== false,
+    kkDisplayEnabled: value.kkDisplayEnabled !== false,
     learningSupportMode: mode,
     largerText: value.largerText === true,
     reducedMotion: value.reducedMotion === true,

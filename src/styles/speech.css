@@ -26,8 +26,10 @@
 
 .sentence-player { display: grid; gap: .55rem; padding: .7rem; border: 1px solid #cfe0d9; border-radius: 14px; background: #f7fbf8; }
 .sentence-player__tokens { display: flex; flex-wrap: wrap; gap: .25rem; margin: 0; line-height: 1.8; }
-.sentence-player__tokens span { padding: 0 .15rem; border-radius: 4px; }
+.sentence-player__tokens span { padding: 0 .15rem; }
+.sentence-player__tokens button { min-width: 0; border: 0; border-radius: 4px; padding: .15rem .2rem; color: inherit; background: transparent; font: inherit; line-height: inherit; cursor: pointer; }
 .sentence-player__tokens .is-active { color: #123e38; background: #ffe69a; box-shadow: 0 0 0 2px #e3b84f; }
+.sentence-player__tokens button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .sentence-player__controls { display: flex; flex-wrap: wrap; gap: .45rem; }
 .sentence-player__controls button { min-width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: .4rem .65rem; background: #fff; cursor: pointer; font-weight: 750; }
 .sentence-player__controls button:disabled { cursor: not-allowed; opacity: .55; }
