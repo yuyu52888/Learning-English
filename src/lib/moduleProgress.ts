@@ -1,99 +1,16 @@
-import type { ModuleActivityType, ModulePracticeRecord, ModuleProgress } from '../types'
+import type { ModuleActivityType, ModulePracticeRecord, ModuleProgress, ReviewDomain, ReviewDomainStat, ReviewResult } from '../types'
+import { buildReviewSummary, normalizeReviewItem, REVIEW_DOMAINS, updateReviewResult } from './ReviewScheduler'
 
-export function emptyModuleProgress(profileId: string): ModuleProgress {
-  return {
-    profileId,
-    alphabetLettersCompleted: [],
-    alphabetMastery: {},
-    alphabetPracticeCounts: {},
-    uppercaseAccuracy: 0,
-    lowercaseAccuracy: 0,
-    letterListeningAccuracy: 0,
-    phonicsLessonsCompleted: [],
-    phonicsSoundMastery: {},
-    shortVowelAccuracy: 0,
-    initialSoundAccuracy: 0,
-    cvcBlendingAccuracy: 0,
-    phonicsPracticeMinutes: 0,
-    vocabularyQuizAttempts: 0, vocabularyQuizSessionsCompleted: 0, vocabularyQuizQuestionsAnswered: 0, vocabularyQuizCorrect: 0, vocabularyQuizFirstTryCorrect: 0, vocabularySpellingAttempts: 0, vocabularySpellingCorrect: 0, vocabularySpeechAttempts: 0, vocabularySpeechCorrect: 0, vocabularyHintUsage: 0, vocabularyWordStats: {}, weakWords: [],
-    practiceHistory: [],
-  }
-}
-
-function safeRecord(value: unknown): Record<string, number> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
-  return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, number] => typeof entry[1] === 'number').map(([key, score]) => [key, Math.max(0, Math.min(100, score))]))
-}
-
-function safeStrings(value: unknown): string[] {
-  return Array.isArray(value) ? [...new Set(value.filter((item): item is string => typeof item === 'string'))] : []
-}
-
-export function normalizeModuleProgress(value: Partial<ModuleProgress> & { profileId: string }): ModuleProgress {
-  const empty = emptyModuleProgress(value.profileId)
-  return {
-    ...empty,
-    ...value,
-    alphabetLettersCompleted: safeStrings(value.alphabetLettersCompleted),
-    alphabetMastery: safeRecord(value.alphabetMastery),
-    alphabetPracticeCounts: safeRecord(value.alphabetPracticeCounts),
-    phonicsLessonsCompleted: safeStrings(value.phonicsLessonsCompleted),
-    phonicsSoundMastery: safeRecord(value.phonicsSoundMastery),
-    uppercaseAccuracy: Math.max(0, Math.min(100, Number(value.uppercaseAccuracy) || 0)),
-    lowercaseAccuracy: Math.max(0, Math.min(100, Number(value.lowercaseAccuracy) || 0)),
-    letterListeningAccuracy: Math.max(0, Math.min(100, Number(value.letterListeningAccuracy) || 0)),
-    shortVowelAccuracy: Math.max(0, Math.min(100, Number(value.shortVowelAccuracy) || 0)),
-    initialSoundAccuracy: Math.max(0, Math.min(100, Number(value.initialSoundAccuracy) || 0)),
-    cvcBlendingAccuracy: Math.max(0, Math.min(100, Number(value.cvcBlendingAccuracy) || 0)),
-    phonicsPracticeMinutes: Math.max(0, Number(value.phonicsPracticeMinutes) || 0),
-    practiceHistory: Array.isArray(value.practiceHistory) ? value.practiceHistory.slice(-200) : [],
-  }
-}
-
-function accuracy(records: ModulePracticeRecord[], types: ModuleActivityType[]): number {
-  const relevant = records.filter((record) => types.includes(record.activityType))
-  const total = relevant.reduce((sum, record) => sum + record.questionCount, 0)
-  const correct = relevant.reduce((sum, record) => sum + record.correctCount, 0)
-  return total ? Math.round(correct / total * 100) : 0
-}
-
-export function withPracticeRecord(progress: ModuleProgress, record: ModulePracticeRecord): ModuleProgress {
-  const history = [...progress.practiceHistory, record].slice(-200)
-  const score = record.questionCount ? Math.round(record.correctCount / record.questionCount * 100) : 0
-  const masteryKey = record.module === 'alphabet' ? 'alphabetMastery' : 'phonicsSoundMastery'
-  const mastery = { ...progress[masteryKey] }
-  for (const id of record.itemIds) mastery[id] = Math.round(((mastery[id] ?? score) + score) / 2)
-
-  return normalizeModuleProgress({
-    ...progress,
-    [masteryKey]: mastery,
-    alphabetPracticeCounts: record.module === 'alphabet'
-      ? Object.fromEntries(record.itemIds.reduce((entries, id) => {
-        entries.set(id, (progress.alphabetPracticeCounts[id] ?? 0) + 1)
-        return entries
-      }, new Map(Object.entries(progress.alphabetPracticeCounts))))
-      : progress.alphabetPracticeCounts,
-    uppercaseAccuracy: accuracy(history, ['uppercase-lowercase', 'find-letter']),
-    lowercaseAccuracy: accuracy(history, ['uppercase-lowercase', 'find-letter']),
-    letterListeningAccuracy: accuracy(history, ['listen-letter']),
-    shortVowelAccuracy: accuracy(history, ['short-vowel-sort', 'sound-picture']),
-    initialSoundAccuracy: accuracy(history, ['same-initial', 'q-mission']),
-    cvcBlendingAccuracy: accuracy(history, ['cvc-spell', 'picture-spelling', 'listen-word']),
-    phonicsPracticeMinutes: history.filter((item) => item.module === 'phonics').reduce((sum, item) => sum + item.durationSeconds, 0) / 60,
-    lastAlphabetPracticeAt: record.module === 'alphabet' ? record.completedAt : progress.lastAlphabetPracticeAt,
-    lastPhonicsPracticeAt: record.module === 'phonics' ? record.completedAt : progress.lastPhonicsPracticeAt,
-    practiceHistory: history,
-  })
-}
-
+const domainStats = (): Record<ReviewDomain, ReviewDomainStat> => Object.fromEntries(REVIEW_DOMAINS.map((domain) => [domain, { attempts: 0, correct: 0, firstTryCorrect: 0, hintedCorrect: 0, incorrect: 0, lastReviewedAt: null }])) as Record<ReviewDomain, ReviewDomainStat>
+export function emptyModuleProgress(profileId: string): ModuleProgress { return { profileId, alphabetLettersCompleted: [], alphabetMastery: {}, alphabetPracticeCounts: {}, uppercaseAccuracy: 0, lowercaseAccuracy: 0, letterListeningAccuracy: 0, phonicsLessonsCompleted: [], phonicsSoundMastery: {}, shortVowelAccuracy: 0, initialSoundAccuracy: 0, cvcBlendingAccuracy: 0, phonicsPracticeMinutes: 0, vocabularyQuizAttempts: 0, vocabularyQuizSessionsCompleted: 0, vocabularyQuizQuestionsAnswered: 0, vocabularyQuizCorrect: 0, vocabularyQuizFirstTryCorrect: 0, vocabularySpellingAttempts: 0, vocabularySpellingCorrect: 0, vocabularySpeechAttempts: 0, vocabularySpeechCorrect: 0, vocabularyHintUsage: 0, vocabularyWordStats: {}, weakWords: [], reviewItems: [], reviewSessionsCompleted: 0, reviewQuestionsAnswered: 0, reviewCorrect: 0, reviewFirstTryCorrect: 0, reviewHintedCorrect: 0, reviewIncorrect: 0, reviewDomainStats: domainStats(), reviewDueCount: 0, reviewPracticeMinutes: 0, reviewStreakDays: 0, practiceHistory: [] } }
+const safeNumber = (value: unknown) => Math.max(0, Number(value) || 0)
+function safeRecord(value: unknown): Record<string, number> { return value && typeof value === 'object' && !Array.isArray(value) ? Object.fromEntries(Object.entries(value).filter((entry): entry is [string, number] => typeof entry[1] === 'number').map(([key, score]) => [key, Math.max(0, Math.min(100, score))])) : {} }
+function safeStrings(value: unknown): string[] { return Array.isArray(value) ? [...new Set(value.filter((item): item is string => typeof item === 'string'))] : [] }
+export function normalizeModuleProgress(value: Partial<ModuleProgress> & { profileId: string }): ModuleProgress { const empty = emptyModuleProgress(value.profileId); const stats = domainStats(); for (const domain of REVIEW_DOMAINS) { const input = value.reviewDomainStats?.[domain]; if (input) stats[domain] = { attempts: safeNumber(input.attempts), correct: safeNumber(input.correct), firstTryCorrect: safeNumber(input.firstTryCorrect), hintedCorrect: safeNumber(input.hintedCorrect), incorrect: safeNumber(input.incorrect), lastReviewedAt: typeof input.lastReviewedAt === 'string' ? input.lastReviewedAt : null } }; const reviewItems = Array.isArray(value.reviewItems) ? value.reviewItems.map((item) => normalizeReviewItem(item, value.profileId)) : []; const summary = buildReviewSummary(reviewItems); return { ...empty, ...value, alphabetLettersCompleted: safeStrings(value.alphabetLettersCompleted), alphabetMastery: safeRecord(value.alphabetMastery), alphabetPracticeCounts: safeRecord(value.alphabetPracticeCounts), phonicsLessonsCompleted: safeStrings(value.phonicsLessonsCompleted), phonicsSoundMastery: safeRecord(value.phonicsSoundMastery), uppercaseAccuracy: Math.min(100, safeNumber(value.uppercaseAccuracy)), lowercaseAccuracy: Math.min(100, safeNumber(value.lowercaseAccuracy)), letterListeningAccuracy: Math.min(100, safeNumber(value.letterListeningAccuracy)), shortVowelAccuracy: Math.min(100, safeNumber(value.shortVowelAccuracy)), initialSoundAccuracy: Math.min(100, safeNumber(value.initialSoundAccuracy)), cvcBlendingAccuracy: Math.min(100, safeNumber(value.cvcBlendingAccuracy)), phonicsPracticeMinutes: safeNumber(value.phonicsPracticeMinutes), practiceHistory: Array.isArray(value.practiceHistory) ? value.practiceHistory.slice(-200) : [], reviewItems, reviewDomainStats: stats, reviewDueCount: summary.dueCount, nextReviewAt: summary.nextReviewAt, reviewSessionsCompleted: safeNumber(value.reviewSessionsCompleted), reviewQuestionsAnswered: safeNumber(value.reviewQuestionsAnswered), reviewCorrect: safeNumber(value.reviewCorrect), reviewFirstTryCorrect: safeNumber(value.reviewFirstTryCorrect), reviewHintedCorrect: safeNumber(value.reviewHintedCorrect), reviewIncorrect: safeNumber(value.reviewIncorrect), reviewPracticeMinutes: safeNumber(value.reviewPracticeMinutes), reviewStreakDays: safeNumber(value.reviewStreakDays) } }
+function accuracy(records: ModulePracticeRecord[], types: ModuleActivityType[]): number { const relevant = records.filter((record) => types.includes(record.activityType)); const total = relevant.reduce((sum, record) => sum + record.questionCount, 0); return total ? Math.round(relevant.reduce((sum, record) => sum + record.correctCount, 0) / total * 100) : 0 }
+export function withPracticeRecord(progress: ModuleProgress, record: ModulePracticeRecord): ModuleProgress { const history = [...progress.practiceHistory, record].slice(-200); const score = record.questionCount ? Math.round(record.correctCount / record.questionCount * 100) : 0; const key = record.module === 'alphabet' ? 'alphabetMastery' : 'phonicsSoundMastery'; const mastery = { ...progress[key] }; for (const id of record.itemIds) mastery[id] = Math.round(((mastery[id] ?? score) + score) / 2); return normalizeModuleProgress({ ...progress, [key]: mastery, alphabetPracticeCounts: record.module === 'alphabet' ? Object.fromEntries(record.itemIds.reduce((map, id) => map.set(id, (progress.alphabetPracticeCounts[id] ?? 0) + 1), new Map(Object.entries(progress.alphabetPracticeCounts)))) : progress.alphabetPracticeCounts, uppercaseAccuracy: accuracy(history, ['uppercase-lowercase', 'find-letter']), lowercaseAccuracy: accuracy(history, ['uppercase-lowercase', 'find-letter']), letterListeningAccuracy: accuracy(history, ['listen-letter']), shortVowelAccuracy: accuracy(history, ['short-vowel-sort', 'sound-picture']), initialSoundAccuracy: accuracy(history, ['same-initial', 'q-mission']), cvcBlendingAccuracy: accuracy(history, ['cvc-spell', 'picture-spelling', 'listen-word']), phonicsPracticeMinutes: history.filter((item) => item.module === 'phonics').reduce((sum, item) => sum + item.durationSeconds, 0) / 60, lastAlphabetPracticeAt: record.module === 'alphabet' ? record.completedAt : progress.lastAlphabetPracticeAt, lastPhonicsPracticeAt: record.module === 'phonics' ? record.completedAt : progress.lastPhonicsPracticeAt, practiceHistory: history }) }
 export interface VocabularyQuestionProgressInput { wordId: string; mode: 'spelling' | 'speech'; correct: boolean; firstTryCorrect: boolean; hintCount: number; completedAt?: string }
-export function updateVocabularyQuestionProgress(progress: ModuleProgress, input: VocabularyQuestionProgressInput): ModuleProgress {
-  const previous = progress.vocabularyWordStats[input.wordId] ?? { wordId: input.wordId, attempts: 0, correct: 0, firstTryCorrect: 0, spellingAttempts: 0, spellingCorrect: 0, speechAttempts: 0, speechCorrect: 0, hintCount: 0, recentWrongCount: 0, weaknessScore: 0, lastPracticedAt: null }
-  const spelling = input.mode === 'spelling'; const nextWrong = input.correct ? 0 : previous.recentWrongCount + 1
-  const weaknessScore = Math.max(0, previous.weaknessScore + (input.correct && input.firstTryCorrect ? -1 : input.correct ? 1 : 2))
-  const stat = { ...previous, attempts: previous.attempts + 1, correct: previous.correct + Number(input.correct), firstTryCorrect: previous.firstTryCorrect + Number(input.correct && input.firstTryCorrect), spellingAttempts: previous.spellingAttempts + Number(spelling), spellingCorrect: previous.spellingCorrect + Number(spelling && input.correct), speechAttempts: previous.speechAttempts + Number(!spelling), speechCorrect: previous.speechCorrect + Number(!spelling && input.correct), hintCount: previous.hintCount + Math.max(0, input.hintCount), recentWrongCount: nextWrong, weaknessScore, lastPracticedAt: input.completedAt ?? new Date().toISOString() }
-  const stats = { ...progress.vocabularyWordStats, [input.wordId]: stat }
-  const weakWords = Object.values(stats).filter((item) => item.weaknessScore > 0).sort((a, b) => b.weaknessScore - a.weaknessScore).map((item) => item.wordId)
-  return normalizeModuleProgress({ ...progress, vocabularyQuizQuestionsAnswered: progress.vocabularyQuizQuestionsAnswered + 1, vocabularyQuizCorrect: progress.vocabularyQuizCorrect + Number(input.correct), vocabularyQuizFirstTryCorrect: progress.vocabularyQuizFirstTryCorrect + Number(input.correct && input.firstTryCorrect), vocabularySpellingAttempts: progress.vocabularySpellingAttempts + Number(spelling), vocabularySpellingCorrect: progress.vocabularySpellingCorrect + Number(spelling && input.correct), vocabularySpeechAttempts: progress.vocabularySpeechAttempts + Number(!spelling), vocabularySpeechCorrect: progress.vocabularySpeechCorrect + Number(!spelling && input.correct), vocabularyHintUsage: progress.vocabularyHintUsage + Math.max(0, input.hintCount), vocabularyWordStats: stats, weakWords, lastVocabularyQuizAt: input.completedAt ?? new Date().toISOString() })
-}
-export function buildVocabularyQuizSummary(progress: ModuleProgress) { return { attempts: progress.vocabularyQuizQuestionsAnswered, correct: progress.vocabularyQuizCorrect, spellingAccuracy: progress.vocabularySpellingAttempts ? Math.round(progress.vocabularySpellingCorrect / progress.vocabularySpellingAttempts * 100) : 0, speechAccuracy: progress.vocabularySpeechAttempts ? Math.round(progress.vocabularySpeechCorrect / progress.vocabularySpeechAttempts * 100) : 0, weakWords: progress.weakWords } }
+export function updateVocabularyQuestionProgress(progress: ModuleProgress, input: VocabularyQuestionProgressInput): ModuleProgress { const previous = progress.vocabularyWordStats[input.wordId] ?? { wordId: input.wordId, attempts: 0, correct: 0, firstTryCorrect: 0, spellingAttempts: 0, spellingCorrect: 0, speechAttempts: 0, speechCorrect: 0, hintCount: 0, recentWrongCount: 0, weaknessScore: 0, lastPracticedAt: null }; const spelling = input.mode === 'spelling'; const stat = { ...previous, attempts: previous.attempts + 1, correct: previous.correct + Number(input.correct), firstTryCorrect: previous.firstTryCorrect + Number(input.correct && input.firstTryCorrect), spellingAttempts: previous.spellingAttempts + Number(spelling), spellingCorrect: previous.spellingCorrect + Number(spelling && input.correct), speechAttempts: previous.speechAttempts + Number(!spelling), speechCorrect: previous.speechCorrect + Number(!spelling && input.correct), hintCount: previous.hintCount + Math.max(0, input.hintCount), recentWrongCount: input.correct ? 0 : previous.recentWrongCount + 1, weaknessScore: Math.max(0, previous.weaknessScore + (input.correct && input.firstTryCorrect ? -1 : input.correct ? 1 : 2)), lastPracticedAt: input.completedAt ?? new Date().toISOString() }; const words = { ...progress.vocabularyWordStats, [input.wordId]: stat }; return normalizeModuleProgress({ ...progress, vocabularyQuizQuestionsAnswered: progress.vocabularyQuizQuestionsAnswered + 1, vocabularyQuizCorrect: progress.vocabularyQuizCorrect + Number(input.correct), vocabularyQuizFirstTryCorrect: progress.vocabularyQuizFirstTryCorrect + Number(input.correct && input.firstTryCorrect), vocabularySpellingAttempts: progress.vocabularySpellingAttempts + Number(spelling), vocabularySpellingCorrect: progress.vocabularySpellingCorrect + Number(spelling && input.correct), vocabularySpeechAttempts: progress.vocabularySpeechAttempts + Number(!spelling), vocabularySpeechCorrect: progress.vocabularySpeechCorrect + Number(!spelling && input.correct), vocabularyHintUsage: progress.vocabularyHintUsage + Math.max(0, input.hintCount), vocabularyWordStats: words, weakWords: Object.values(words).filter((item) => item.weaknessScore > 0).sort((a, b) => b.weaknessScore - a.weaknessScore).map((item) => item.wordId), lastVocabularyQuizAt: input.completedAt ?? new Date().toISOString() }) }
+export function ensureReviewItem(progress: ModuleProgress, domain: ReviewDomain, sourceId: string, skillTags: string[] = [], now = new Date()): ModuleProgress { if (progress.reviewItems.some((item) => item.domain === domain && item.sourceId === sourceId)) return progress; const item = normalizeReviewItem({ id: `${domain}:${sourceId}`, studentId: progress.profileId, domain, sourceId, skillTags, dueAt: now.toISOString(), createdAt: now.toISOString(), updatedAt: now.toISOString() }, progress.profileId, now); return normalizeModuleProgress({ ...progress, reviewItems: [...progress.reviewItems, item] }) }
+export function recordReviewResult(progress: ModuleProgress, itemId: string, result: ReviewResult, firstTry: boolean, completedAt = new Date().toISOString(), sessionCompleted = false): ModuleProgress { const now = new Date(completedAt); const item = progress.reviewItems.find((value) => value.id === itemId); if (!item) return progress; const updated = updateReviewResult(item, result, now); const stats = { ...progress.reviewDomainStats, [item.domain]: { ...progress.reviewDomainStats[item.domain], attempts: progress.reviewDomainStats[item.domain].attempts + 1, correct: progress.reviewDomainStats[item.domain].correct + Number(result !== 'incorrect'), firstTryCorrect: progress.reviewDomainStats[item.domain].firstTryCorrect + Number(result === 'correct' && firstTry), hintedCorrect: progress.reviewDomainStats[item.domain].hintedCorrect + Number(result === 'hinted'), incorrect: progress.reviewDomainStats[item.domain].incorrect + Number(result === 'incorrect'), lastReviewedAt: completedAt } }; return normalizeModuleProgress({ ...progress, reviewItems: progress.reviewItems.map((value) => value.id === itemId ? updated : value), reviewDomainStats: stats, reviewQuestionsAnswered: progress.reviewQuestionsAnswered + 1, reviewCorrect: progress.reviewCorrect + Number(result !== 'incorrect'), reviewFirstTryCorrect: progress.reviewFirstTryCorrect + Number(result === 'correct' && firstTry), reviewHintedCorrect: progress.reviewHintedCorrect + Number(result === 'hinted'), reviewIncorrect: progress.reviewIncorrect + Number(result === 'incorrect'), reviewSessionsCompleted: progress.reviewSessionsCompleted + Number(sessionCompleted), lastReviewedAt: completedAt, reviewPracticeMinutes: progress.reviewPracticeMinutes + 0.2 }) }
+export const buildVocabularyQuizSummary = (progress: ModuleProgress) => ({ attempts: progress.vocabularyQuizQuestionsAnswered, correct: progress.vocabularyQuizCorrect, spellingAccuracy: progress.vocabularySpellingAttempts ? Math.round(progress.vocabularySpellingCorrect / progress.vocabularySpellingAttempts * 100) : 0, speechAccuracy: progress.vocabularySpeechAttempts ? Math.round(progress.vocabularySpeechCorrect / progress.vocabularySpeechAttempts * 100) : 0, weakWords: progress.weakWords })

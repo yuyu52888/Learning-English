@@ -35,3 +35,10 @@
 - �ϥί¨禡 AlphabetPracticeEngine ���ͤ��D session�B�P�w���רñƤJ retry�FUI ���Ӿ�X�D�W�h�C
 - �u�άJ�� moduleProgress store �x�s���������A�קK�����n�� IndexedDB schema �ɯšC
 
+
+
+## 2026-07-22 階段性複習排程
+
+- 複習日期以 UTC ISO 時間保存，避免本機時區與測試時鐘造成跨日差異。
+- 提示後答對不增加 successStreak，保留目前階段；答錯重置 streak 並立即到期。
+- 複習項目沿用 moduleProgress store，依 domain + sourceId 去重，不新增 IndexedDB schema 或 store。

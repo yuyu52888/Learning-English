@@ -142,6 +142,10 @@ export interface VocabularyWordStat {
   lastPracticedAt: string | null
 }
 
+export type ReviewDomain = 'alphabet' | 'phonics' | 'vocabulary' | 'cvc' | 'sentence'
+export type ReviewResult = 'correct' | 'incorrect' | 'hinted'
+export interface ReviewItem { id: string; studentId: string; domain: ReviewDomain; sourceId: string; skillTags: string[]; dueAt: string; lastReviewedAt: string | null; intervalDays: number; successStreak: number; failureCount: number; recentWrongCount: number; weaknessScore: number; lastResult: ReviewResult | null; createdAt: string; updatedAt: string }
+export interface ReviewDomainStat { attempts: number; correct: number; firstTryCorrect: number; hintedCorrect: number; incorrect: number; lastReviewedAt: string | null }
 export interface ModuleProgress {
   profileId: string
   alphabetLettersCompleted: string[]
@@ -169,6 +173,19 @@ export interface ModuleProgress {
   vocabularyWordStats: Record<string, VocabularyWordStat>
   weakWords: string[]
   lastVocabularyQuizAt?: string
+  reviewItems: ReviewItem[]
+  reviewSessionsCompleted: number
+  reviewQuestionsAnswered: number
+  reviewCorrect: number
+  reviewFirstTryCorrect: number
+  reviewHintedCorrect: number
+  reviewIncorrect: number
+  reviewDomainStats: Record<ReviewDomain, ReviewDomainStat>
+  reviewDueCount: number
+  lastReviewedAt?: string
+  nextReviewAt?: string
+  reviewPracticeMinutes: number
+  reviewStreakDays: number
   lastAlphabetPracticeAt?: string
   lastPhonicsPracticeAt?: string
   practiceHistory: ModulePracticeRecord[]

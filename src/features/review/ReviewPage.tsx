@@ -1,23 +1,29 @@
 import { useMemo, useState } from 'react'
 import { useQuest } from '../../app/QuestContext'
+import { selectReviewSessionItems } from '../../lib/ReviewScheduler'
+import type { ReviewItem, ReviewResult } from '../../types'
 import { vocabularyById } from '../../data/vocabulary'
-import { isDue } from '../../lib/scheduler'
-import { WordCard } from '../../components/WordCard'
+
+function prompt(item: ReviewItem): string {
+  if (item.domain === 'vocabulary') return vocabularyById.get(item.sourceId)?.word ?? item.sourceId
+  return item.sourceId.toUpperCase()
+}
 
 export function ReviewPage() {
-  const { progress, completeActivity } = useQuest()
-  const dueWords = useMemo(() => progress.filter((item) => isDue(item) || item.wrongCount > 0).sort((a, b) => (b.wrongCount - a.wrongCount)).map((item) => vocabularyById.get(item.vocabularyId)).filter((item) => item != null), [progress])
+  const { moduleProgress, recordStagedReviewResult } = useQuest()
+  const [count, setCount] = useState(5)
+  const [session, setSession] = useState<ReviewItem[]>()
   const [index, setIndex] = useState(0)
-  const [revealed, setRevealed] = useState(false)
-  const [startedAt] = useState(() => new Date().toISOString())
-  const [message, setMessage] = useState<string>()
-
-  if (!dueWords.length) return <div className="page empty-state"><span aria-hidden="true">🌿</span><h1>今天的複習完成了</h1><p>新的錯題或到期單字會自動出現在這裡。</p><a className="primary-button" href="#/learn">探索新課程</a></div>
-  const word = dueWords[index % dueWords.length]
-  const save = async (correct: boolean) => {
-    await completeActivity({ mode: '複習', themeId: word.themeId, answers: [{ vocabularyId: word.id, correct, hintsUsed: revealed ? 1 : 0, questionType: 'word-image', skillArea: 'vocabulary' }], vocabularyIds: [word.id], startedAt })
-    setMessage(correct ? '✓ 記得很棒，單字升一盒！' : '已放回第一盒，等等再見一次。')
-    window.setTimeout(() => { setMessage(undefined); setRevealed(false); setIndex((value) => (value + 1) % dueWords.length) }, 650)
+  const [hint, setHint] = useState(false)
+  const items = useMemo(() => selectReviewSessionItems(moduleProgress.reviewItems, count), [moduleProgress.reviewItems, count])
+  const active = session?.[index]
+  const answer = async (result: ReviewResult) => {
+    if (!active || !session) return
+    const final = index === session.length - 1
+    await recordStagedReviewResult(active.id, result, !hint && result === 'correct', final)
+    if (final) { setSession(undefined); setIndex(0); setHint(false); return }
+    setIndex((value) => value + 1); setHint(false)
   }
-  return <div className="page review-page"><header className="page-header"><p className="eyebrow">Leitner 五盒複習</p><h1>今天要複習 {dueWords.length} 個單字</h1><p>先看圖片回想，再翻牌確認。</p></header><div className="review-card-area"><WordCard item={word} reveal={revealed} showTranslation={revealed} showExample={revealed}/>{!revealed ? <button type="button" className="primary-button" onClick={() => setRevealed(true)}>翻牌看答案</button> : null}{revealed ? <div className="review-actions"><button type="button" className="gentle-button" onClick={() => void save(false)}>再練習一次</button><button type="button" className="primary-button" onClick={() => void save(true)}>我記得了</button></div> : null}{message ? <p className="feedback correct" role="status">{message}</p> : null}</div><aside className="leitner-info"><h2>記憶盒進度</h2><div>{[1, 2, 3, 4, 5].map((box) => <span key={box}><strong>{progress.filter((item) => item.box === box).length}</strong><small>Box {box}</small></span>)}</div></aside></div>
+  if (session && !active) setSession(undefined)
+  return <main className="page staged-review-page"><header className="page-header"><p className="eyebrow">階段性複習</p><h1>今天有 {items.length} 題需要加強</h1><p>錯題、提示題與逾期題會優先出現；所有進度只保存在這台裝置。</p></header>{(!session || !active) ? <section className="review-start-card"><div className="review-summary"><strong>{moduleProgress.reviewDueCount}</strong><span>到期複習題</span></div><div className="segmented" aria-label="選擇複習題數"><button className={count === 5 ? 'active' : ''} onClick={() => setCount(5)}>5 題</button><button className={count === 10 ? 'active' : ''} onClick={() => setCount(10)}>10 題</button></div>{items.length ? <button type="button" className="primary-button" onClick={() => { setSession(items); setIndex(0) }}>開始複習</button> : <p className="empty-message">目前沒有到期題目。完成字母、自然發音或單字測驗後，系統會在這裡安排複習。</p>}</section> : <section className="review-session" aria-live="polite"><p>第 {index + 1} / {session.length} 題 · {active.domain}</p><article className="review-question"><h2>{prompt(active)}</h2><p>{hint ? '提示：這題需要再多練一次。' : '先想想看，再選擇你的狀況。'}</p></article>{!hint ? <button type="button" className="secondary-button" onClick={() => setHint(true)}>顯示提示</button> : null}<div className="review-actions"><button type="button" className="gentle-button" onClick={() => void answer('incorrect')}>還不會</button><button type="button" className="secondary-button" onClick={() => void answer('hinted')}>看提示後會</button><button type="button" className="primary-button" onClick={() => void answer('correct')}>我記得了</button></div></section>}</main>
 }

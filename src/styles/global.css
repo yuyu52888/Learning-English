@@ -329,3 +329,5 @@ th { color: var(--muted); font-size: .68rem; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+
+.staged-review-page { max-width: 720px; margin: 0 auto; } .review-start-card, .review-session { display: grid; gap: 1rem; max-width: 520px; margin: 1rem auto; padding: 1rem; border: 1px solid var(--line); border-radius: 22px; background: #fff; text-align: center; } .review-summary { display: grid; gap: .2rem; place-items: center; } .review-summary strong { color: var(--green); font-size: 3rem; } .review-question { padding: 1.2rem; border-radius: 18px; background: var(--green-soft); } .review-question h2 { margin: 0; font-size: clamp(2rem, 12vw, 4rem); word-break: break-word; } .review-question p { margin-bottom: 0; }

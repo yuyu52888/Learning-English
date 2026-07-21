@@ -43,7 +43,11 @@ export function sessionsToCsv(sessions: LearningSession[], profiles: Profile[], 
     '完成字母數', '大寫正確率', '小寫正確率', '字母聽力正確率', '完成自然發音課程數', '短母音正確率',
     '開頭音正確率', 'CVC 拼讀正確率', '自然發音練習分鐘',
   ]
-  return `\ufeff${[header, ...rows, ...moduleRows].map((row) => row.map(csvCell).join(',')).join('\r\n')}`
+  const reviewHeader = ['studentId', 'domain', 'sourceId', 'dueAt', 'lastReviewedAt', 'intervalDays', 'successStreak', 'failureCount', 'weaknessScore', 'lastResult']
+  const reviewRows = moduleProgress.flatMap((progress) => progress.reviewItems.map((item) => [item.studentId, item.domain, item.sourceId, item.dueAt, item.lastReviewedAt ?? '', item.intervalDays, item.successStreak, item.failureCount, item.weaknessScore, item.lastResult ?? '']))
+  const core = [header, ...rows, ...moduleRows].map((row) => row.map(csvCell).join(',')).join('\r\n')
+  const review = reviewRows.length ? `\r\n\r\n${reviewHeader.join(',')}\r\n${reviewRows.map((row) => row.map(csvCell).join(',')).join('\r\n')}` : ''
+  return `\ufeff${core}${review}`
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

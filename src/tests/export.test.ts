@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { sessionsToCsv, validateBackupText } from '../lib/export'
 import type { BackupPayload, LearningSession, Profile } from '../types'
+import { emptyModuleProgress } from '../lib/moduleProgress'
 
 const profile: Profile = { id: 'p1', nickname: '小星,同學', avatar: 'fox', grade: 3, translationDisplayMode: 'english-then-chinese', createdAt: '2026-07-18T00:00:00Z', stars: 0, coins: 0, petExperience: 0 }
 const session: LearningSession = {
@@ -31,7 +32,7 @@ describe('資料匯出與匯入驗證', () => {
     if (checked.ok) expect(checked.data.sessions[0].listeningAnswers?.[0]).toEqual(session.listeningAnswers?.[0])
   })
   it('CSV 與 JSON 包含 Alphabet／Phonics 進度與練習明細', () => {
-    const module = {
+    const module = { ...emptyModuleProgress('p1'),
       profileId: 'p1', alphabetLettersCompleted: ['a'], alphabetMastery: { a: 80 }, alphabetPracticeCounts: { a: 2 },
       uppercaseAccuracy: 90, lowercaseAccuracy: 80, letterListeningAccuracy: 70,
       phonicsLessonsCompleted: ['short-vowels'], phonicsSoundMastery: { 'short-a': 85 },
