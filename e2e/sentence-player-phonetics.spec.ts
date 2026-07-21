@@ -15,6 +15,7 @@ test('SentencePlayer uses a controlled speech session and selected rate', async 
   await installSpeechMock(page)
   await completeOnboarding(page, '語音測試')
   await page.goto('./#/phonics')
+  await page.locator('.phonics-quick-grid button').nth(1).click()
   const player = page.locator('.sentence-player').first()
   await expect(player).toBeVisible()
   await player.locator('.sentence-player__controls button').first().click()
