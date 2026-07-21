@@ -53,7 +53,7 @@ test('使用者點擊後同步建立正確的英文 utterance 並呼叫 speak', 
 
   const calls = await speechCalls(page)
   expect(calls).toHaveLength(1)
-  expect(calls[0]).toMatchObject({ text: 'Hello, explorer!', lang: 'en-US', rate: 0.75, pitch: 1, volume: 1 })
+  expect(calls[0]).toMatchObject({ text: 'Hello, explorer!', lang: 'en-US', rate: 0.5, pitch: 1, volume: 1 })
 })
 
 test('設定頁顯示偵測語音且測試語音按鈕可直接播放', async ({ page }) => {
@@ -76,7 +76,7 @@ test('設定頁顯示偵測語音且測試語音按鈕可直接播放', async ({
   await button.click()
 
   const calls = await speechCalls(page)
-  expect(calls.at(-1)).toMatchObject({ text: 'Hello! Welcome to English Quest. Let’s learn English together.', lang: 'en-AU', rate: 0.75, pitch: 1, volume: 1, voiceName: 'Karen' })
+  expect(calls.at(-1)).toMatchObject({ text: 'Hello! Welcome to English Quest. Let’s learn English together.', lang: 'en-AU', rate: 0.5, pitch: 1, volume: 1, voiceName: 'Karen' })
 
   await page.reload()
   await page.getByRole('button', { name: '開啟設定' }).click()

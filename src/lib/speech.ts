@@ -48,7 +48,14 @@ let lastErrorMessage: string | undefined
 let voiceSubscribers = new Set<VoiceListener>()
 let stateSubscribers = new Set<SpeechStateListener>()
 let intentionallyCancelled = new WeakSet<SpeechSynthesisUtterance>()
-let defaultSpeechRate: SpeechRate = 0.75
+let defaultSpeechRate: SpeechRate = 0.5
+
+export function getWordGapMs(rate: SpeechRate): number {
+  if (rate <= 0.4) return 420
+  if (rate <= 0.5) return 300
+  if (rate <= 0.7) return 200
+  return 120
+}
 
 function getSynthesis(): SpeechSynthesis | undefined {
   if (typeof window === 'undefined' || !("speechSynthesis" in window)) return undefined
@@ -466,5 +473,5 @@ export function resetSpeechServiceForTests(): void {
   voiceSubscribers = new Set<VoiceListener>()
   stateSubscribers = new Set<SpeechStateListener>()
   intentionallyCancelled = new WeakSet<SpeechSynthesisUtterance>()
-  defaultSpeechRate = 0.75
+  defaultSpeechRate = 0.5
 }

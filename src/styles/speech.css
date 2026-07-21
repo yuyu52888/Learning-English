@@ -23,3 +23,15 @@
   .speech-diagnostic dl { grid-template-columns: 1fr; }
   .voice-settings > .secondary-button { width: 100%; }
 }
+
+.sentence-player { display: grid; gap: .55rem; padding: .7rem; border: 1px solid #cfe0d9; border-radius: 14px; background: #f7fbf8; }
+.sentence-player__tokens { display: flex; flex-wrap: wrap; gap: .25rem; margin: 0; line-height: 1.8; }
+.sentence-player__tokens span { padding: 0 .15rem; border-radius: 4px; }
+.sentence-player__tokens .is-active { color: #123e38; background: #ffe69a; box-shadow: 0 0 0 2px #e3b84f; }
+.sentence-player__controls { display: flex; flex-wrap: wrap; gap: .45rem; }
+.sentence-player__controls button { min-width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: .4rem .65rem; background: #fff; cursor: pointer; font-weight: 750; }
+.sentence-player__controls button:disabled { cursor: not-allowed; opacity: .55; }
+.kk-badge { display: inline-flex; width: fit-content; align-items: center; min-height: 28px; border-radius: 999px; padding: .18rem .55rem; color: #3f315d; background: #eee8ff; font-family: system-ui, Arial, "Noto Sans", "Segoe UI Symbol", "Arial Unicode MS", sans-serif; font-size: .85rem; font-weight: 750; line-height: 1.35; overflow-wrap: anywhere; }
+.pronunciation-panel { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .65rem; margin-top: .65rem; padding: .7rem; border-left: 4px solid #7d69b7; border-radius: 10px; background: #f7f4ff; }
+.pronunciation-panel p { flex-basis: 100%; margin: 0; color: var(--muted); }
+@media (max-width: 420px) { .sentence-player__controls button { flex: 1 1 calc(50% - .45rem); } }

@@ -6,7 +6,7 @@ const profile: Profile = { id: 'p1', nickname: '小星,同學', avatar: 'fox', g
 const session: LearningSession = {
   id: 's1', profileId: 'p1', startedAt: '2026-07-18T00:00:00Z', completedAt: '2026-07-18T00:01:00Z', mode: '測驗', themeId: 'food',
   questionCount: 5, correctCount: 4, durationSeconds: 60, newWords: 1, reviewWords: 4, stars: 4, coins: 8, vocabularyIds: ['w1'], wrongVocabularyIds: ['w1'],
-  listeningAnswers: [{ vocabularyId: 'w1', speechRate: 0.6, playCount: 2, replayCount: 1, changedRateDuringQuestion: true, answerCorrect: true, responseTime: 1400, hintUsed: 1 }],
+  listeningAnswers: [{ vocabularyId: 'w1', speechRate: 0.5, playCount: 2, replayCount: 1, changedRateDuringQuestion: true, answerCorrect: true, responseTime: 1400, hintUsed: 1 }],
 }
 
 describe('資料匯出與匯入驗證', () => {

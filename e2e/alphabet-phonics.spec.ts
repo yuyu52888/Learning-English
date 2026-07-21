@@ -47,8 +47,8 @@ test('首頁進入 ABC、學習 A、播放名稱和 apple 並完成大小寫配�
   await page.getByRole('button', { name: /播放字母名稱：The letter A/ }).click()
   await page.getByRole('button', { name: /播放範例單字：apple/ }).click()
   expect(await speechCalls(page)).toEqual(expect.arrayContaining([
-    expect.objectContaining({ text: 'The letter A.', rate: 0.75, lang: 'en-US', volume: 1 }),
-    expect.objectContaining({ text: 'apple', rate: 0.75, lang: 'en-US', volume: 1 }),
+    expect.objectContaining({ text: 'The letter A.', rate: 0.5, lang: 'en-US', volume: 1 }),
+    expect.objectContaining({ text: 'apple', rate: 0.5, lang: 'en-US', volume: 1 }),
   ]))
   await page.getByRole('button', { name: '開始短練習' }).click()
   await page.getByRole('button', { name: /大寫配小寫/ }).click()
@@ -81,9 +81,9 @@ test('完成 short a 所在課程、CVC cat、改語速重播，重新整理仍�
   await expect(page.getByText('第 3 階段已完成並儲存！')).toBeVisible()
   await page.getByRole('button', { name: '← Phonics 路線' }).click()
   await page.getByRole('button', { name: /12 個 CVC 拼讀/ }).click()
-  await page.getByRole('button', { name: /0\.6×.*很慢/ }).click()
+  await page.getByRole('button', { name: /0\.5×.*慢速/ }).click()
   await page.getByRole('button', { name: /播放完整 CVC 單字：cat/ }).click()
-  expect((await speechCalls(page)).at(-1)).toMatchObject({ text: 'cat', rate: 0.6, lang: 'en-US', volume: 1 })
+  expect((await speechCalls(page)).at(-1)).toMatchObject({ text: 'cat', rate: 0.5, lang: 'en-US', volume: 1 })
   await page.getByRole('button', { name: '完成這個拼讀' }).click()
   await expect(page.getByText('cat 的拼讀練習已儲存！')).toBeVisible()
   await page.reload()
@@ -100,7 +100,7 @@ test('完成 short a 所在課程、CVC cat、改語速重播，重新整理仍�
   expect(stored.lessons).toContain('short-vowels')
   expect(stored.activities).toContain('cvc-spell')
   await page.getByRole('button', { name: '開啟設定' }).click()
-  await expect(page.getByRole('button', { name: /0\.6×.*很慢/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: /0\.5×.*慢速/ })).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('GitHub Pages base path、子路由重新整理、手機直向與平板橫向正常', async ({ page }) => {

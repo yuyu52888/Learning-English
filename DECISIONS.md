@@ -23,3 +23,10 @@
 ## PWA ????
 
 - ?? JavaScript ? CSS ??? Workbox cache namespace ??? english-quest-learning-v7?????????? English Quest namespace???? prompt ??????????????????
+
+## 2026-07-21 第一階段：語音速度、逐字例句與 KK 音標
+
+- `PROJECT_SPEC.md` 未存在於工作區；本階段以 `AGENTS.md` 與使用者附上的階段需求為驗收依據。
+- 語速統一為 0.3、0.4、0.5、0.7、0.9、1.0，預設 0.5；舊資料 0.6 映射為 0.5，0.75 映射為 0.7，其餘不合法值回復 0.5。
+- 逐字播放以序列化 Web Speech API 實作；每次播放都建立 session token，避免取消或過期 callback 接續後一次播放。
+- KK 音標只作為視覺與口型提示，實際播放仍使用單字或短句的英文文字，不把 KK 字串送進 Web Speech API。

@@ -37,15 +37,15 @@ test('語速會保存，所有測試語音使用所選速度', async ({ page }) 
   await installSpeechRecorder(page)
   await completeOnboarding(page, '語速測試員')
   await page.getByRole('button', { name: '開啟設定' }).click()
-  await page.getByRole('button', { name: /0\.6×.*很慢/ }).click()
+  await page.getByRole('button', { name: /0\.5×.*慢速/ }).click()
   await page.getByRole('button', { name: '試聽英文語音' }).click()
   const calls = await page.evaluate(() => (window as unknown as { __phase2SpeechCalls: Array<{ text: string; lang: string; rate: number; volume: number }> }).__phase2SpeechCalls)
-  expect(calls.at(-1)).toEqual({ text: 'Hello! Welcome to English Quest. Let’s learn English together.', lang: 'en-US', rate: 0.6, volume: 1 })
+  expect(calls.at(-1)).toEqual({ text: 'Hello! Welcome to English Quest. Let’s learn English together.', lang: 'en-US', rate: 0.5, volume: 1 })
 
   await page.getByRole('button', { name: '關閉設定' }).click()
   await page.reload()
   await page.getByRole('button', { name: '開啟設定' }).click()
-  await expect(page.getByRole('button', { name: /0\.6×.*很慢/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: /0\.5×.*慢速/ })).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('完成三回合生活情境並寫入情境進度', async ({ page }) => {

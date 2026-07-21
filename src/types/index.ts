@@ -5,7 +5,7 @@ export type LearningMode = '課程' | '複習' | '測驗' | '情境' | '遊戲' 
 /** Kept for schema-1/2 backup compatibility. */
 export type LearningSupportMode = 'english-first' | 'bilingual' | 'beginner'
 export type TranslationDisplayMode = 'bilingual' | 'english-then-chinese' | 'english-challenge'
-export type SpeechRate = 0.6 | 0.75 | 0.9 | 1
+export type SpeechRate = 0.3 | 0.4 | 0.5 | 0.7 | 0.9 | 1
 export type SpeechLocale = 'en-US' | 'en-GB' | 'en-AU'
 export type VoiceSelectionMode = 'auto' | 'manual'
 export type SpeechSourceType = 'vocabulary' | 'example' | 'dialogue' | 'dialogueChoice' | 'listeningQuestion' | 'answerFeedback' | 'instruction' | 'settingsTest'
@@ -37,6 +37,7 @@ export interface AlphabetExample {
   sentenceZhTw: string
   soundPosition: 'initial' | 'middle' | 'final'
   visualType: VisualType
+  pronunciation: WordPronunciation
 }
 
 export interface AlphabetLetter {
@@ -56,6 +57,7 @@ export interface AlphabetLetter {
   strokeGuide: string[]
   difficulty: 1 | 2 | 3
   lessonOrder: number
+  pronunciation: WordPronunciation
 }
 
 export type PhonicsCategory = 'concept' | 'consonant' | 'short-vowel' | 'initial-sound' | 'cvc' | 'listening'
@@ -72,6 +74,10 @@ export interface PhonicsSound {
   exampleWordIds: string[]
   mouthTipZhTw: string
   difficulty: 1 | 2 | 3
+  kkSymbol?: string
+  kkExample?: string
+  kkDescriptionZhTw?: string
+  soundCategory?: 'consonant' | 'short-vowel'
 }
 
 export interface PhonicsLesson {
@@ -97,6 +103,16 @@ export interface CvcWord {
   sentenceZhTw: string
   wordAudioPath?: string
   sentenceAudioPath?: string
+  pronunciation: WordPronunciation
+}
+
+export interface WordPronunciation {
+  locale: 'en-US' | 'en-GB' | 'en-AU'
+  kk: string
+  syllables?: string[]
+  stress?: string
+  notesZhTw?: string
+  audioAssetPath?: string
 }
 
 export interface ModulePracticeRecord {
