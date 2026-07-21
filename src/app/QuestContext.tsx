@@ -1,13 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import type { AnswerRecord, AppSettings, Avatar, BackupPayload, LearningMode, LearningSession, ModuleProgress, Profile, QuizType, SkillArea, WordProgress } from '../types'
+import type { AnswerRecord, AppSettings, Avatar, BackupPayload, LearningMode, LearningSession, ModuleProgress, Profile, QuizType, ReviewResult, SkillArea, WordProgress } from '../types'
 import {
   completeAlphabetLetter as persistAlphabetLetter, completePhonicsLesson as persistPhonicsLesson, createProfile, DEFAULT_SETTINGS,
-  exportDatabase, getModuleProgress, getProfiles, getProgress, getSessions, getSettings, importDatabase, initializeDatabase,
-  recordModulePractice as persistModulePractice, recordWordAnswer, resetProfileProgress, saveSession, saveSettings, updateProfile, type ModulePracticeInput,
+  ensureVocabularyReviewItems, exportDatabase, getModuleProgress, getProfiles, getProgress, getSessions, getSettings, importDatabase, initializeDatabase,
+  recordModulePractice as persistModulePractice, recordStagedReviewResult as persistStagedReviewResult, recordVocabularyQuizQuestion as persistVocabularyQuizQuestion, recordWordAnswer, resetProfileProgress, saveSession, saveSettings, updateProfile, type ModulePracticeInput,
 } from '../lib/db'
 
 import { setDefaultSpeechRate } from '../lib/speech'
-import { emptyModuleProgress } from '../lib/moduleProgress'
+import { emptyModuleProgress, type VocabularyQuestionProgressInput } from '../lib/moduleProgress'
 interface CompleteActivityInput {
   mode: LearningMode
   themeId: string
@@ -34,6 +34,8 @@ interface QuestContextValue {
   completeActivity: (input: CompleteActivityInput) => Promise<LearningSession>
   resetActiveProgress: () => Promise<void>
   recordModulePractice: (input: ModulePracticeInput) => Promise<void>
+  recordVocabularyQuizQuestion: (input: VocabularyQuestionProgressInput, sessionCompleted?: boolean) => Promise<void>
+  recordStagedReviewResult: (itemId: string, result: ReviewResult, firstTry: boolean, sessionCompleted?: boolean) => Promise<void>
   completeAlphabetLetter: (letterId: string) => Promise<void>
   completePhonicsLesson: (lessonId: string, soundIds: string[]) => Promise<void>
   makeBackup: () => Promise<BackupPayload>
@@ -138,6 +140,7 @@ export function QuestProvider({ children }: { children: ReactNode }) {
     await Promise.all(input.answers.map((answer) => recordWordAnswer(
       activeProfile.id, answer.vocabularyId, answer.correct, new Date().toISOString(), answer,
     )))
+    setModuleProgress(await ensureVocabularyReviewItems(activeProfile.id, input.vocabularyIds))
     const completedAt = new Date().toISOString()
     const correctCount = input.answers.filter((answer) => answer.correct).length
     const hintCount = input.answers.reduce((sum, answer) => sum + Math.max(0, answer.hintsUsed ?? 0), 0)
@@ -197,6 +200,10 @@ export function QuestProvider({ children }: { children: ReactNode }) {
     setModuleProgress(await persistModulePractice(activeProfile.id, input))
   }, [activeProfile])
 
+  const recordVocabularyQuizQuestion = useCallback(async (input: VocabularyQuestionProgressInput, sessionCompleted = false) => { if (!activeProfile) throw new Error('請先選擇學生。'); setModuleProgress(await persistVocabularyQuizQuestion(activeProfile.id, input, sessionCompleted)) }, [activeProfile])
+
+  const recordStagedReviewResult = useCallback(async (itemId: string, result: ReviewResult, firstTry: boolean, sessionCompleted = false) => { if (!activeProfile) throw new Error('請先選擇學生。'); setModuleProgress(await persistStagedReviewResult(activeProfile.id, itemId, result, firstTry, sessionCompleted)) }, [activeProfile])
+
   const completeAlphabetLetter = useCallback(async (letterId: string) => {
     if (!activeProfile) throw new Error('請先建立學生檔案。')
     setModuleProgress(await persistAlphabetLetter(activeProfile.id, letterId))
@@ -219,9 +226,9 @@ export function QuestProvider({ children }: { children: ReactNode }) {
   const value = useMemo<QuestContextValue>(() => ({
     loading, error, profiles, activeProfile, settings, progress, sessions, moduleProgress, finishOnboarding: addProfile, addProfile,
     switchProfile, updateActiveProfile, updateSettings: updateSettingsValue, completeActivity,
-    resetActiveProgress, recordModulePractice, completeAlphabetLetter, completePhonicsLesson, makeBackup, restoreBackup, refresh: bootstrap,
+    resetActiveProgress, recordModulePractice, recordVocabularyQuizQuestion, recordStagedReviewResult, completeAlphabetLetter, completePhonicsLesson, makeBackup, restoreBackup, refresh: bootstrap,
   }), [loading, error, profiles, activeProfile, settings, progress, sessions, moduleProgress, addProfile, switchProfile,
-    updateActiveProfile, updateSettingsValue, completeActivity, resetActiveProgress, recordModulePractice, completeAlphabetLetter, completePhonicsLesson, makeBackup, restoreBackup, bootstrap])
+    updateActiveProfile, updateSettingsValue, completeActivity, resetActiveProgress, recordModulePractice, recordVocabularyQuizQuestion, recordStagedReviewResult, completeAlphabetLetter, completePhonicsLesson, makeBackup, restoreBackup, bootstrap])
 
   return <QuestContext.Provider value={value}>{children}</QuestContext.Provider>
 }

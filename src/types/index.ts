@@ -5,7 +5,7 @@ export type LearningMode = '課程' | '複習' | '測驗' | '情境' | '遊戲' 
 /** Kept for schema-1/2 backup compatibility. */
 export type LearningSupportMode = 'english-first' | 'bilingual' | 'beginner'
 export type TranslationDisplayMode = 'bilingual' | 'english-then-chinese' | 'english-challenge'
-export type SpeechRate = 0.6 | 0.75 | 0.9 | 1
+export type SpeechRate = 0.3 | 0.4 | 0.5 | 0.7 | 0.9 | 1
 export type SpeechLocale = 'en-US' | 'en-GB' | 'en-AU'
 export type VoiceSelectionMode = 'auto' | 'manual'
 export type SpeechSourceType = 'vocabulary' | 'example' | 'dialogue' | 'dialogueChoice' | 'listeningQuestion' | 'answerFeedback' | 'instruction' | 'settingsTest'
@@ -37,6 +37,7 @@ export interface AlphabetExample {
   sentenceZhTw: string
   soundPosition: 'initial' | 'middle' | 'final'
   visualType: VisualType
+  pronunciation: WordPronunciation
 }
 
 export interface AlphabetLetter {
@@ -56,6 +57,7 @@ export interface AlphabetLetter {
   strokeGuide: string[]
   difficulty: 1 | 2 | 3
   lessonOrder: number
+  pronunciation: WordPronunciation
 }
 
 export type PhonicsCategory = 'concept' | 'consonant' | 'short-vowel' | 'initial-sound' | 'cvc' | 'listening'
@@ -72,6 +74,10 @@ export interface PhonicsSound {
   exampleWordIds: string[]
   mouthTipZhTw: string
   difficulty: 1 | 2 | 3
+  kkSymbol?: string
+  kkExample?: string
+  kkDescriptionZhTw?: string
+  soundCategory?: 'consonant' | 'short-vowel'
 }
 
 export interface PhonicsLesson {
@@ -97,6 +103,16 @@ export interface CvcWord {
   sentenceZhTw: string
   wordAudioPath?: string
   sentenceAudioPath?: string
+  pronunciation: WordPronunciation
+}
+
+export interface WordPronunciation {
+  locale: 'en-US' | 'en-GB' | 'en-AU'
+  kk: string
+  syllables?: string[]
+  stress?: string
+  notesZhTw?: string
+  audioAssetPath?: string
 }
 
 export interface ModulePracticeRecord {
@@ -111,6 +127,25 @@ export interface ModulePracticeRecord {
   completedAt: string
 }
 
+export interface VocabularyWordStat {
+  wordId: string
+  attempts: number
+  correct: number
+  firstTryCorrect: number
+  spellingAttempts: number
+  spellingCorrect: number
+  speechAttempts: number
+  speechCorrect: number
+  hintCount: number
+  recentWrongCount: number
+  weaknessScore: number
+  lastPracticedAt: string | null
+}
+
+export type ReviewDomain = 'alphabet' | 'phonics' | 'vocabulary' | 'cvc' | 'sentence'
+export type ReviewResult = 'correct' | 'incorrect' | 'hinted'
+export interface ReviewItem { id: string; studentId: string; domain: ReviewDomain; sourceId: string; skillTags: string[]; dueAt: string; lastReviewedAt: string | null; intervalDays: number; successStreak: number; failureCount: number; recentWrongCount: number; weaknessScore: number; lastResult: ReviewResult | null; createdAt: string; updatedAt: string }
+export interface ReviewDomainStat { attempts: number; correct: number; firstTryCorrect: number; hintedCorrect: number; incorrect: number; lastReviewedAt: string | null }
 export interface ModuleProgress {
   profileId: string
   alphabetLettersCompleted: string[]
@@ -125,6 +160,32 @@ export interface ModuleProgress {
   initialSoundAccuracy: number
   cvcBlendingAccuracy: number
   phonicsPracticeMinutes: number
+  vocabularyQuizAttempts: number
+  vocabularyQuizSessionsCompleted: number
+  vocabularyQuizQuestionsAnswered: number
+  vocabularyQuizCorrect: number
+  vocabularyQuizFirstTryCorrect: number
+  vocabularySpellingAttempts: number
+  vocabularySpellingCorrect: number
+  vocabularySpeechAttempts: number
+  vocabularySpeechCorrect: number
+  vocabularyHintUsage: number
+  vocabularyWordStats: Record<string, VocabularyWordStat>
+  weakWords: string[]
+  lastVocabularyQuizAt?: string
+  reviewItems: ReviewItem[]
+  reviewSessionsCompleted: number
+  reviewQuestionsAnswered: number
+  reviewCorrect: number
+  reviewFirstTryCorrect: number
+  reviewHintedCorrect: number
+  reviewIncorrect: number
+  reviewDomainStats: Record<ReviewDomain, ReviewDomainStat>
+  reviewDueCount: number
+  lastReviewedAt?: string
+  nextReviewAt?: string
+  reviewPracticeMinutes: number
+  reviewStreakDays: number
   lastAlphabetPracticeAt?: string
   lastPhonicsPracticeAt?: string
   practiceHistory: ModulePracticeRecord[]
@@ -363,6 +424,7 @@ export interface AppSettings {
   selectedEnglishVoiceName?: string
   selectedEnglishVoiceLang?: string
   speechEnabled: boolean
+  kkDisplayEnabled: boolean
   /** Version-1/2 global mode retained while profile mode is authoritative. */
   learningSupportMode: LearningSupportMode
   largerText: boolean

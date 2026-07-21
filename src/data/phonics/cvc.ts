@@ -9,6 +9,10 @@ const seeds: [string, string, string, string, string, string][] = [
   ['sun', 's', 'u', 'n', '太陽', '☀️'], ['cup', 'c', 'u', 'p', '杯子', '🥤'], ['bus', 'b', 'u', 's', '公車', '🚌'],
 ]
 
+const pronunciations: Record<string, string> = {
+  cat: '/kæt/', bat: '/bæt/', map: '/mæp/', bed: '/bɛd/', pen: '/pɛn/', pig: '/pɪɡ/',
+  sit: '/sɪt/', dog: '/dɔɡ/', box: '/bɑks/', sun: '/sʌn/', cup: '/kʌp/', bus: '/bʌs/',
+}
 const sentences: Record<string, [string, string]> = {
   cat: ['The cat is on the mat.', '貓在墊子上。'], bat: ['The bat can fly.', '蝙蝠會飛。'], map: ['I have a map.', '我有一張地圖。'],
   bed: ['The bed is soft.', '這張床很柔軟。'], pen: ['This is my pen.', '這是我的筆。'], pig: ['The pig is pink.', '這隻豬是粉紅色的。'],
@@ -30,6 +34,7 @@ export const cvcWords: CvcWord[] = seeds.map(([word, first, vowel, last, meaning
   },
   sentenceEn: sentences[word][0],
   sentenceZhTw: sentences[word][1],
+  pronunciation: { locale: 'en-US', kk: pronunciations[word], syllables: [word], notesZhTw: '以常見美式 KK 音標標示。' },
 }))
 
 export const cvcById = new Map(cvcWords.map((word) => [word.id, word]))

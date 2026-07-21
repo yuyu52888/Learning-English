@@ -9,7 +9,8 @@ import { normalizeProfile } from './profile'
 import { normalizeSettings } from './settings'
 import { validateProfileInput } from './validation'
 
-import { emptyModuleProgress, normalizeModuleProgress, withPracticeRecord } from './moduleProgress'
+import { emptyModuleProgress, ensureReviewItem, normalizeModuleProgress, recordReviewResult as applyReviewResult, updateVocabularyQuestionProgress, withPracticeRecord, type VocabularyQuestionProgressInput } from './moduleProgress'
+import type { ReviewResult } from '../types'
 interface QuestDatabase extends DBSchema {
   profiles: { key: string; value: Profile; indexes: { 'by-created': string } }
   wordProgress: { key: [string, string]; value: WordProgress; indexes: { 'by-profile': string; 'by-review': string } }
@@ -173,11 +174,32 @@ export async function recordModulePractice(profileId: string, input: ModulePract
     durationSeconds: Math.max(1, Math.round(input.durationSeconds)),
     completedAt: input.completedAt ?? new Date().toISOString(),
   }
-  const updated = withPracticeRecord(current, record)
+  let updated = withPracticeRecord(current, record)
+  for (const itemId of record.itemIds) updated = ensureReviewItem(updated, record.module, itemId)
   await saveModuleProgress(updated)
   return updated
 }
 
+
+export async function recordVocabularyQuizQuestion(profileId: string, input: VocabularyQuestionProgressInput, sessionCompleted = false): Promise<ModuleProgress> {
+  const current = await getModuleProgress(profileId)
+  const updated = ensureReviewItem(updateVocabularyQuestionProgress(current, input), 'vocabulary', input.wordId)
+  const completed = sessionCompleted ? normalizeModuleProgress({ ...updated, vocabularyQuizAttempts: updated.vocabularyQuizAttempts + 1, vocabularyQuizSessionsCompleted: updated.vocabularyQuizSessionsCompleted + 1 }) : updated
+  await saveModuleProgress(completed)
+  return completed
+}
+export async function ensureVocabularyReviewItems(profileId: string, vocabularyIds: string[]): Promise<ModuleProgress> {
+  let updated = await getModuleProgress(profileId)
+  for (const vocabularyId of vocabularyIds) updated = ensureReviewItem(updated, 'vocabulary', vocabularyId)
+  await saveModuleProgress(updated)
+  return updated
+}
+export async function recordStagedReviewResult(profileId: string, itemId: string, result: ReviewResult, firstTry: boolean, sessionCompleted = false): Promise<ModuleProgress> {
+  const current = await getModuleProgress(profileId)
+  const updated = applyReviewResult(current, itemId, result, firstTry, new Date().toISOString(), sessionCompleted)
+  await saveModuleProgress(updated)
+  return updated
+}
 export async function completeAlphabetLetter(profileId: string, letterId: string): Promise<ModuleProgress> {
   const current = await getModuleProgress(profileId)
   const updated = normalizeModuleProgress({

@@ -116,7 +116,7 @@ describe('speech service', () => {
     const utterance = speak.mock.calls[0][0] as MockUtterance
     expect(utterance.text).toBe('Hello!')
     expect(utterance.lang).toBe('en-US')
-    expect(utterance.rate).toBe(0.75)
+    expect(utterance.rate).toBe(0.5)
     expect(utterance.pitch).toBe(1)
     expect(utterance.volume).toBe(1)
     expect(utterance.voice).toBeNull()

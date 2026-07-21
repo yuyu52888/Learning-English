@@ -1,0 +1,3 @@
+import { describe, expect, it } from 'vitest'
+import { evaluateSpellingAnswer, evaluateSpeechAnswer, generateVocabularyQuiz, normalizeVocabularyAnswer } from '../lib/VocabularyQuizEngine'
+describe('VocabularyQuizEngine', () => { it('建立五題且 ID 唯一', () => { const quiz=generateVocabularyQuiz(5); expect(quiz).toHaveLength(5); expect(new Set(quiz.map(q=>q.id)).size).toBe(5) }); it('拼字答案會正規化大小寫、標點與 apostrophe', () => { expect(normalizeVocabularyAnswer(' Apple. ')).toBe('apple'); expect(evaluateSpellingAnswer('Apple.', 'apple')).toBe(true) }); it('口說答案可允許冠詞但拒絕部分相同字', () => { expect(evaluateSpeechAnswer('an apple','apple',{allowLeadingArticle:true})).toBe(true); expect(evaluateSpeechAnswer('April','apple')).toBe(false) }) })

@@ -1,9 +1,11 @@
 import type { AppSettings, LearningSupportMode, SpeechLocale, SpeechRate } from '../types'
 
 export const SPEECH_RATE_OPTIONS: ReadonlyArray<{ value: SpeechRate; label: string }> = [
-  { value: 0.6, label: '很慢' },
-  { value: 0.75, label: '慢速' },
-  { value: 0.9, label: '一般學習速度' },
+  { value: 0.3, label: '極慢' },
+  { value: 0.4, label: '很慢' },
+  { value: 0.5, label: '慢速' },
+  { value: 0.7, label: '一般學習速度' },
+  { value: 0.9, label: '較快' },
   { value: 1, label: '正常速度' },
 ]
 
@@ -13,10 +15,9 @@ const speechLocales = new Set<SpeechLocale>(['en-US', 'en-GB', 'en-AU'])
 
 export function safeSpeechRate(value: unknown): SpeechRate {
   if (typeof value === 'number' && rates.has(value)) return value as SpeechRate
-  // Version-1 values are mapped once during migration to the closest new step.
-  if (value === 0.68) return 0.6
-  if (value === 0.82 || value === 0.85) return 0.9
-  return 0.75
+  if (value === 0.6 || value === 0.68) return 0.5
+  if (value === 0.75 || value === 0.82 || value === 0.85) return 0.7
+  return 0.5
 }
 
 export function safeSpeechVolume(value: unknown): number {
@@ -46,6 +47,7 @@ export function normalizeSettings(value: Partial<AppSettings> | Record<string, u
     selectedEnglishVoiceName: optionalVoiceText(value.selectedEnglishVoiceName),
     selectedEnglishVoiceLang: optionalVoiceText(value.selectedEnglishVoiceLang),
     speechEnabled: value.speechEnabled !== false,
+    kkDisplayEnabled: value.kkDisplayEnabled !== false,
     learningSupportMode: mode,
     largerText: value.largerText === true,
     reducedMotion: value.reducedMotion === true,

@@ -31,8 +31,8 @@ test('完成 5 題測驗、查看結果並將錯題帶入複習', async ({ page 
   const reviewButton = page.getByRole('button', { name: '立即複習錯題' })
   if (await reviewButton.isVisible()) {
     await reviewButton.click()
-    await expect(page.getByRole('heading', { name: /今天要複習/ })).toBeVisible()
-    await expect(page.getByRole('button', { name: '翻牌看答案' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /今天有 .*題需要加強/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: '開始複習' })).toBeVisible()
   } else {
     await expect(page.getByText('這次全部答對！')).toBeVisible()
   }

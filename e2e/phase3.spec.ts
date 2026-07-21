@@ -62,7 +62,7 @@ test('單字卡顯示英中例句，bed 與 bedroom 使用不同類型和構圖'
   expect(bedroom.type).toBe('place')
 })
 
-test('英中情境可在頁內改為 0.6、重播並完成三回合', async ({ page }) => {
+test('英中情境可在頁內改為 0.5、重播並完成三回合', async ({ page }) => {
   await installSpeechRecorder(page)
   await completeOnboarding(page, '情境雙語員')
   await page.getByRole('button', { name: '開啟設定' }).click()
@@ -73,11 +73,11 @@ test('英中情境可在頁內改為 0.6、重播並完成三回合', async ({ p
   await page.getByRole('button', { name: /在教室打招呼/ }).click()
 
   await expect(page.getByText('早安！你叫什麼名字？')).toBeVisible()
-  await page.getByRole('button', { name: /0\.6×.*很慢/ }).click()
+  await page.getByRole('button', { name: /0\.5×.*慢速/ }).click()
   await page.getByRole('button', { name: /播放這一句/ }).click()
-  expect((await speechCalls(page)).at(-1)).toMatchObject({ text: 'Good morning! What is your name?', rate: 0.6, lang: 'en-US' })
+  expect((await speechCalls(page)).at(-1)).toMatchObject({ text: 'Good morning! What is your name?', rate: 0.5, lang: 'en-US' })
   await page.getByRole('button', { name: /整段播放/ }).click()
-  expect((await speechCalls(page)).at(-1)?.rate).toBe(0.6)
+  expect((await speechCalls(page)).at(-1)?.rate).toBe(0.5)
 
   for (const [reply, next] of [
     ['Good morning! My name is Mia.', '繼續對話'],
@@ -102,10 +102,10 @@ test('測驗作答後才顯示中文，聽力可變速重播且重新載入仍�
     await expect(page.locator('.answer-explanation')).toHaveCount(0)
     if (await page.locator('.listening-controls').count()) {
       checkedListening = true
-      await page.getByRole('button', { name: /0\.6×.*很慢/ }).click()
+      await page.getByRole('button', { name: /0\.5×.*慢速/ }).click()
       await page.getByRole('button', { name: /重播聽力題/ }).click()
       await page.getByRole('button', { name: /重播聽力題/ }).click()
-      expect((await speechCalls(page)).at(-1)?.rate).toBe(0.6)
+      expect((await speechCalls(page)).at(-1)?.rate).toBe(0.5)
       await expect(page.getByRole('button', { name: /重播聽力題/ })).toContainText('已播放 2 次')
     }
     await answerCurrentQuestion(page)
@@ -130,11 +130,11 @@ test('測驗作答後才顯示中文，聽力可變速重播且重新載入仍�
     request.onerror = () => reject(request.error)
   }))
   expect(storedListening).toEqual(expect.arrayContaining([
-    expect.objectContaining({ speechRate: 0.6, playCount: 2, replayCount: 1, changedRateDuringQuestion: true }),
+    expect.objectContaining({ speechRate: 0.5, playCount: 2, replayCount: 1, changedRateDuringQuestion: true }),
   ]))
   await page.reload()
   await page.getByRole('button', { name: '開啟設定' }).click()
-  await expect(page.getByRole('button', { name: /0\.6×.*很慢/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: /0\.5×.*慢速/ })).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('schema 1 舊學生與學習進度升級到 schema 4 後仍存在', async ({ page }) => {

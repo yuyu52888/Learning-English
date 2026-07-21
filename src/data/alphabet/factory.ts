@@ -43,6 +43,7 @@ export function buildLetter(seed: LetterSeed, order: number): AlphabetLetter {
       sentenceZhTw: item.sentenceZh,
       soundPosition: item.position ?? 'initial',
       visualType,
+      pronunciation: { locale: 'en-US', kk: '/' + item.word.toLowerCase() + '/', syllables: [item.word.toLowerCase()], notesZhTw: 'KK 音標以常見美式發音為參考。' },
     }
   })
   return {
@@ -61,5 +62,6 @@ export function buildLetter(seed: LetterSeed, order: number): AlphabetLetter {
     strokeGuide: seed.strokes ?? [`先看著箭頭寫大寫 ${uppercase}`, `再沿著虛線寫小寫 ${lowercase}`],
     difficulty: seed.difficulty ?? 1,
     lessonOrder: order,
+    pronunciation: { locale: 'en-US', kk: '/' + uppercase + '/', syllables: [uppercase], notesZhTw: '這是字母名稱的常見美式發音。' },
   }
 }

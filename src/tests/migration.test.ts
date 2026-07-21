@@ -13,17 +13,17 @@ import { validateBackupText } from '../lib/export'
 describe('第三版資料遷移與學習證據', () => {
   beforeEach(async () => { await clearDatabaseForTests() })
 
-  it('新資料庫使用 schema 4、0.75 倍與 English-first', async () => {
+  it('新資料庫使用 schema 5、0.5 倍與 English-first', async () => {
     const settings = await initializeDatabase()
-    expect(settings.schemaVersion).toBe(4)
-    expect(settings.speechRate).toBe(0.75)
+    expect(settings.schemaVersion).toBe(5)
+    expect(settings.speechRate).toBe(0.5)
     expect(settings.learningSupportMode).toBe('english-first')
   })
 
   it('保存新語速後可重新讀取', async () => {
     const initial = await initializeDatabase()
-    await saveSettings({ ...initial, speechRate: 0.6 })
-    expect((await getSettings()).speechRate).toBe(0.6)
+    await saveSettings({ ...initial, speechRate: 0.5 })
+    expect((await getSettings()).speechRate).toBe(0.5)
   })
 
   it('提示或重試答對不提升 Leitner 盒，學生資料彼此隔離', async () => {
@@ -58,9 +58,9 @@ describe('第三版資料遷移與學習證據', () => {
     }))
     expect(result.ok).toBe(true)
     if (result.ok) {
-      expect(result.data.schemaVersion).toBe(4)
+      expect(result.data.schemaVersion).toBe(5)
       expect(result.data.profiles[0].stars).toBe(4)
-      expect(result.data.settings[0].speechRate).toBe(0.9)
+      expect(result.data.settings[0].speechRate).toBe(0.7)
       expect(result.data.settings[0].learningSupportMode).toBe('english-first')
     }
   })

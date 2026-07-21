@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 
-export type AppPage = 'home' | 'learn' | 'review' | 'quiz' | 'progress' | 'alphabet' | 'phonics'
+export type AppPage = 'home' | 'learn' | 'review' | 'quiz' | 'progress' | 'alphabet' | 'phonics' | 'vocabulary-quiz'
 
-const pages: AppPage[] = ['home', 'learn', 'review', 'quiz', 'progress', 'alphabet', 'phonics']
+const pages: AppPage[] = ['home', 'learn', 'review', 'quiz', 'progress', 'alphabet', 'phonics', 'vocabulary-quiz']
 
 function readHash(): AppPage {
   const value = window.location.hash.replace('#/', '') as AppPage

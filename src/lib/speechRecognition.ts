@@ -1,0 +1,11 @@
+export type SpeechRecognitionStatus = 'idle' | 'requesting-permission' | 'listening' | 'processing' | 'success' | 'retry' | 'permission-denied' | 'unsupported' | 'no-speech' | 'error'
+type RecognitionConstructor = new () => SpeechRecognition
+interface SpeechRecognition extends EventTarget { lang: string; interimResults: boolean; continuous: boolean; start(): void; stop(): void; onresult: ((event: SpeechRecognitionEvent) => void) | null; onerror: ((event: SpeechRecognitionErrorEvent) => void) | null; onend: (() => void) | null }
+interface SpeechRecognitionEvent { results: ArrayLike<ArrayLike<{ transcript: string }>> }
+interface SpeechRecognitionErrorEvent { error: string }
+declare global { interface Window { webkitSpeechRecognition?: RecognitionConstructor; SpeechRecognition?: RecognitionConstructor } }
+export function isSpeechRecognitionSupported() { return Boolean(window.SpeechRecognition ?? window.webkitSpeechRecognition) }
+export function normalizeRecognitionResult(value: string) { return value.trim().toLowerCase().replace(/[’‘]/g, "'").replace(/[.!?,]/g, '') }
+export function mapRecognitionError(error: string): SpeechRecognitionStatus { if (error === 'not-allowed' || error === 'service-not-allowed') return 'permission-denied'; if (error === 'no-speech') return 'no-speech'; return 'error' }
+export function createSpeechRecognitionSession(handlers: { onResult: (text: string) => void; onStatus: (status: SpeechRecognitionStatus) => void }, locale = 'en-US') { const Constructor = window.SpeechRecognition ?? window.webkitSpeechRecognition; if (!Constructor) { handlers.onStatus('unsupported'); return undefined } const recognition = new Constructor(); recognition.lang = locale; recognition.interimResults = false; recognition.continuous = false; recognition.onresult = (event) => handlers.onResult(normalizeRecognitionResult(event.results[0][0].transcript)); recognition.onerror = (event) => handlers.onStatus(mapRecognitionError(event.error)); recognition.onend = () => handlers.onStatus('idle'); return recognition }
+export function stopSpeechRecognition(recognition?: { stop(): void }) { recognition?.stop() }

@@ -10,7 +10,7 @@ vi.mock('../../app/QuestContext', () => ({
   useQuest: () => ({
     activeProfile: { id: 'p1', nickname: '小星', avatar: 'fox', grade: 3, translationDisplayMode: 'english-then-chinese', createdAt: '', stars: 0, coins: 0, petExperience: 0 },
     profiles: [], sessions: [],
-    settings: { id: 'global', schemaVersion: 4, speechLocale: 'en-US', speechRate: 0.75, speechVolume: 1, voiceSelectionMode: 'auto', speechEnabled: true, learningSupportMode: 'english-first', largerText: false, reducedMotion: false, restReminder: true, challengeTimer: false, onboardingComplete: true },
+    settings: { id: 'global', schemaVersion: 4, speechLocale: 'en-US', speechRate: 0.75, speechVolume: 1, voiceSelectionMode: 'auto', speechEnabled: true, kkDisplayEnabled: true, learningSupportMode: 'english-first', largerText: false, reducedMotion: false, restReminder: true, challengeTimer: false, onboardingComplete: true },
     updateActiveProfile: vi.fn(), updateSettings, resetActiveProgress,
     makeBackup: vi.fn(), restoreBackup: vi.fn(),
   }),
@@ -85,5 +85,10 @@ describe('SettingsPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: /重設目前進度/ }))
     expect(screen.getByRole('alertdialog')).toHaveTextContent('重設目前學生進度')
     expect(resetActiveProgress).not.toHaveBeenCalled()
+  })
+  it('會保存 KK 音標開關', async () => {
+    render(<SettingsPanel onClose={() => undefined}/> )
+    await userEvent.click(screen.getByLabelText('顯示 KK 音標'))
+    expect(updateSettings).toHaveBeenCalledWith(expect.objectContaining({ kkDisplayEnabled: false }))
   })
 })

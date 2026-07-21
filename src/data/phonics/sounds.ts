@@ -1,5 +1,15 @@
 import type { PhonicsSound } from '../../types'
 
+const shortKk = {
+  'short-a': { kkSymbol: '/æ/', kkExample: 'cat', kkDescriptionZhTw: '嘴巴張開，像 cat 的短 a。', soundCategory: 'short-vowel' as const },
+  'short-e': { kkSymbol: '/ɛ/', kkExample: 'bed', kkDescriptionZhTw: '嘴角放鬆，像 bed 的短 e。', soundCategory: 'short-vowel' as const },
+  'short-i': { kkSymbol: '/ɪ/', kkExample: 'pig', kkDescriptionZhTw: '短而輕，像 pig 的短 i。', soundCategory: 'short-vowel' as const },
+  'short-o': { kkSymbol: '/ɑ/', kkExample: 'dog', kkDescriptionZhTw: '嘴巴圓開，像 dog 的短 o。', soundCategory: 'short-vowel' as const },
+  'short-u': { kkSymbol: '/ʌ/', kkExample: 'sun', kkDescriptionZhTw: '短促放鬆，像 sun 的短 u。', soundCategory: 'short-vowel' as const },
+}
+const consonantKk: Record<string, { kkSymbol: string; kkExample: string; kkDescriptionZhTw: string; soundCategory: 'consonant' }> = {
+  b: { kkSymbol: '/b/', kkExample: 'ball', kkDescriptionZhTw: '雙唇先閉合再放開。', soundCategory: 'consonant' }, c: { kkSymbol: '/k/', kkExample: 'cat', kkDescriptionZhTw: '這裡的 C 發 /k/。', soundCategory: 'consonant' }, d: { kkSymbol: '/d/', kkExample: 'dog', kkDescriptionZhTw: '舌尖碰上齒齦。', soundCategory: 'consonant' }, f: { kkSymbol: '/f/', kkExample: 'fish', kkDescriptionZhTw: '上排牙輕碰下唇。', soundCategory: 'consonant' }, g: { kkSymbol: '/g/', kkExample: 'goat', kkDescriptionZhTw: '這裡的 G 發硬音 /g/。', soundCategory: 'consonant' }, h: { kkSymbol: '/h/', kkExample: 'hat', kkDescriptionZhTw: '輕吐氣。', soundCategory: 'consonant' }, j: { kkSymbol: '/dʒ/', kkExample: 'jam', kkDescriptionZhTw: '像中文「吉」開頭。', soundCategory: 'consonant' }, k: { kkSymbol: '/k/', kkExample: 'kite', kkDescriptionZhTw: '舌後方發出的 /k/。', soundCategory: 'consonant' }, l: { kkSymbol: '/l/', kkExample: 'lion', kkDescriptionZhTw: '舌尖碰上齒齦。', soundCategory: 'consonant' }, m: { kkSymbol: '/m/', kkExample: 'moon', kkDescriptionZhTw: '閉嘴，用鼻音。', soundCategory: 'consonant' }, n: { kkSymbol: '/n/', kkExample: 'nest', kkDescriptionZhTw: '舌尖碰上齒齦，用鼻音。', soundCategory: 'consonant' }, p: { kkSymbol: '/p/', kkExample: 'pig', kkDescriptionZhTw: '雙唇爆破音。', soundCategory: 'consonant' }, q: { kkSymbol: '/kw/', kkExample: 'queen', kkDescriptionZhTw: 'Q 通常和 U 一起發 /kw/。', soundCategory: 'consonant' }, r: { kkSymbol: '/r/', kkExample: 'rabbit', kkDescriptionZhTw: '舌頭不碰上顎，嘴唇微圓。', soundCategory: 'consonant' }, s: { kkSymbol: '/s/', kkExample: 'sun', kkDescriptionZhTw: '持續送氣的嘶聲。', soundCategory: 'consonant' }, t: { kkSymbol: '/t/', kkExample: 'turtle', kkDescriptionZhTw: '舌尖碰上齒齦再放開。', soundCategory: 'consonant' }, v: { kkSymbol: '/v/', kkExample: 'van', kkDescriptionZhTw: '上排牙碰下唇並發聲。', soundCategory: 'consonant' }, w: { kkSymbol: '/w/', kkExample: 'watch', kkDescriptionZhTw: '嘴唇先圓再快速放開。', soundCategory: 'consonant' }, x: { kkSymbol: '/ks/', kkExample: 'box', kkDescriptionZhTw: 'X 常在字尾發 /ks/。', soundCategory: 'consonant' }, y: { kkSymbol: '/j/', kkExample: 'yellow', kkDescriptionZhTw: '像 yes 的開頭。', soundCategory: 'consonant' }, z: { kkSymbol: '/z/', kkExample: 'zebra', kkDescriptionZhTw: '持續發聲的 /z/。', soundCategory: 'consonant' },
+}
 const shortVowels: PhonicsSound[] = [
   { id: 'short-a', titleEn: 'Short A', titleZhTw: '短母音 a', category: 'short-vowel', letterIds: ['a'], explanationZhTw: '短母音 a 常出現在簡短單字中。先從 apple、ant、cat 聽出共同的母音聲音。', audioText: 'The short A sound, as in apple, ant, and cat.', exampleWordIds: ['apple', 'ant', 'cat'], mouthTipZhTw: '嘴巴自然張開，短短地發聲，不要念成字母名稱 A。', difficulty: 1 },
   { id: 'short-e', titleEn: 'Short E', titleZhTw: '短母音 e', category: 'short-vowel', letterIds: ['e'], explanationZhTw: '短母音 e 可在 egg、bed、pen 中聽到。', audioText: 'The short E sound, as in egg, bed, and pen.', exampleWordIds: ['egg', 'bed', 'pen'], mouthTipZhTw: '嘴角微微向兩邊，聲音短而清楚。', difficulty: 1 },
@@ -25,7 +35,7 @@ const consonantTips: Record<string, string> = {
   x: 'X 常在字中或字尾；先從 box、fox 聽共同聲音。', y: '先學 yo-yo、yellow 開頭的子音聲；Y 也可能像母音。', z: '讓氣流通過並讓喉嚨震動。',
 }
 
-export const consonantSounds: PhonicsSound[] = Object.entries(consonantExamples).map(([letter, examples], index) => ({
+export const consonantSounds: PhonicsSound[] = Object.entries(consonantExamples).map(([letter, examples], index) => ({ ...consonantKk[letter],
   id: `sound-${letter}`,
   titleEn: `${letter.toUpperCase()} sound`,
   titleZhTw: `${letter.toUpperCase()} 的常見子音`,
@@ -38,6 +48,6 @@ export const consonantSounds: PhonicsSound[] = Object.entries(consonantExamples)
   difficulty: (['q', 'x', 'y'].includes(letter) ? 2 : index > 15 ? 2 : 1) as 1 | 2,
 }))
 
-export const phonicsSounds = [...shortVowels, ...consonantSounds]
+export const phonicsSounds = [...shortVowels.map((sound) => ({ ...sound, ...shortKk[sound.id as keyof typeof shortKk] })), ...consonantSounds]
 export const phonicsSoundById = new Map(phonicsSounds.map((sound) => [sound.id, sound]))
 export const shortVowelSounds = shortVowels

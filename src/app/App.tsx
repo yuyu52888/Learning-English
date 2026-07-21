@@ -7,6 +7,7 @@ import { HomePage } from '../features/home/HomePage'
 import { LearnPage } from '../features/learn/LearnPage'
 import { ReviewPage } from '../features/review/ReviewPage'
 import { QuizPage } from '../features/quiz/QuizPage'
+import { VocabularyQuizPage } from '../features/quiz/VocabularyQuizPage'
 import { AlphabetPage } from '../features/alphabet/AlphabetPage'
 import { PhonicsPage } from '../features/phonics/PhonicsPage'
 import { ProgressPage } from '../features/progress/ProgressPage'
@@ -37,6 +38,7 @@ function QuestApp() {
       {page === 'learn' ? <LearnPage/> : null}
       {page === 'review' ? <ReviewPage/> : null}
       {page === 'quiz' ? <QuizPage/> : null}
+      {page === 'vocabulary-quiz' ? <VocabularyQuizPage/> : null}
       {page === 'progress' ? <><ProgressPage/><ModuleProgressPanel/></> : null}
       {page === 'alphabet' ? <AlphabetPage navigate={navigate}/> : null}
       {page === 'phonics' ? <PhonicsPage navigate={navigate}/> : null}

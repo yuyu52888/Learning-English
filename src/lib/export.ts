@@ -43,7 +43,11 @@ export function sessionsToCsv(sessions: LearningSession[], profiles: Profile[], 
     '完成字母數', '大寫正確率', '小寫正確率', '字母聽力正確率', '完成自然發音課程數', '短母音正確率',
     '開頭音正確率', 'CVC 拼讀正確率', '自然發音練習分鐘',
   ]
-  return `\ufeff${[header, ...rows, ...moduleRows].map((row) => row.map(csvCell).join(',')).join('\r\n')}`
+  const reviewHeader = ['studentId', 'domain', 'sourceId', 'dueAt', 'lastReviewedAt', 'intervalDays', 'successStreak', 'failureCount', 'weaknessScore', 'lastResult']
+  const reviewRows = moduleProgress.flatMap((progress) => progress.reviewItems.map((item) => [item.studentId, item.domain, item.sourceId, item.dueAt, item.lastReviewedAt ?? '', item.intervalDays, item.successStreak, item.failureCount, item.weaknessScore, item.lastResult ?? '']))
+  const core = [header, ...rows, ...moduleRows].map((row) => row.map(csvCell).join(',')).join('\r\n')
+  const review = reviewRows.length ? `\r\n\r\n${reviewHeader.join(',')}\r\n${reviewRows.map((row) => row.map(csvCell).join(',')).join('\r\n')}` : ''
+  return `\ufeff${core}${review}`
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -96,7 +100,7 @@ export function validateBackupText(text: string): { ok: true; data: BackupPayloa
   if (new Blob([text]).size > 5 * 1024 * 1024) return { ok: false, error: '備份檔超過 5 MB 上限。' }
   let value: unknown
   try { value = JSON.parse(text) } catch { return { ok: false, error: '檔案不是有效的 JSON。' } }
-  if (!isRecord(value) || ![1, 2, 3, APP_CONFIG.schemaVersion].includes(Number(value.schemaVersion))) return { ok: false, error: '備份版本不相容。' }
+  if (!isRecord(value) || ![1, 2, 3, 4, APP_CONFIG.schemaVersion].includes(Number(value.schemaVersion))) return { ok: false, error: '備份版本不相容。' }
   const arrayKeys = ['profiles', 'wordProgress', 'sessions', 'settings', 'achievements', 'appMeta'] as const
   if (!arrayKeys.every((key) => Array.isArray(value[key]))) return { ok: false, error: '備份缺少必要的資料表。' }
   const rawProfiles = value.profiles as unknown[]
